@@ -309,7 +309,6 @@ local HARM_ITEMS = {
 }
 
 local itemForRange = {}
-local itemRangeUnavailable = {}
 local pendingItems = {}
 local spellCheckers = {}
 local checkerCache = nil
@@ -336,19 +335,15 @@ local function LoadRangeItems()
     end
 
     for yards, ids in pairs(HARM_ITEMS) do
-        if not itemForRange[yards] then
-            itemRangeUnavailable[yards] = nil
-            for _, itemID in ipairs(ids) do
-                if ItemReady(itemID) then
+        for _, itemID in ipairs(ids) do
+            if ItemReady(itemID) then
+                if not itemForRange[yards] then
                     itemForRange[yards] = itemID
-                    break
                 end
-                if not pendingItems[itemID] then
-                    pendingItems[itemID] = yards
-                    if C_Item.RequestLoadItemDataByID then
-                        pcall(C_Item.RequestLoadItemDataByID, itemID)
-                    end
-                end
+            elseif C_Item.RequestLoadItemDataByID and not pendingItems[itemID] then
+                pendingItems[itemID] = yards
+                local ok = pcall(C_Item.RequestLoadItemDataByID, itemID)
+                if not ok then pendingItems[itemID] = nil end
             end
         end
     end
@@ -360,12 +355,8 @@ local function OnItemLoaded(itemID, success)
     if not yards then return end
     pendingItems[itemID] = nil
 
-    if success then
-        itemRangeUnavailable[yards] = nil
-        if not itemForRange[yards] and ItemReady(itemID) then
-            itemForRange[yards] = itemID
-        end
-        checkerCache = nil
+    if success and not itemForRange[yards] and ItemReady(itemID) then
+        itemForRange[yards] = itemID
     end
 end
 
@@ -444,11 +435,8 @@ local function GetCheckers()
     if checkerCache then return checkerCache end
 
     local checkers = {}
-    for yards, ids in pairs(HARM_ITEMS) do
-        local itemID = itemForRange[yards]
-        if itemID then
-            checkers[#checkers + 1] = { yards = yards, item = itemID }
-        elseif not itemRangeUnavailable[yards] then
+    if C_Item and C_Item.IsItemInRange then
+        for yards, ids in pairs(HARM_ITEMS) do
             checkers[#checkers + 1] = { yards = yards, items = ids }
         end
     end
@@ -476,27 +464,25 @@ end
 local function RunChecker(checker, unit)
     local ok, result
 
-    if checker.item then
+    if checker.items then
         if not (C_Item and C_Item.IsItemInRange) then return nil end
-        ok, result = pcall(C_Item.IsItemInRange, checker.item, unit)
-    elseif checker.items then
-        if not (C_Item and C_Item.IsItemInRange) then return nil end
-        local gotAnswer = false
-        for _, itemID in ipairs(checker.items) do
-            local itemOK, itemResult = pcall(C_Item.IsItemInRange, itemID, unit)
-            if itemOK and not IsSecret(itemResult) and itemResult ~= nil then
-                itemForRange[checker.yards] = itemID
-                checkerCache = nil
-                ok, result = true, itemResult
-                gotAnswer = true
-                break
+        local preferredItem = itemForRange[checker.yards]
+        if preferredItem then
+            ok, result = pcall(C_Item.IsItemInRange, preferredItem, unit)
+            if ok and not IsSecret(result) and result ~= nil then
+                return result
             end
         end
-        if not gotAnswer then
-            itemRangeUnavailable[checker.yards] = true
-            checkerCache = nil
-            return nil
+        for _, itemID in ipairs(checker.items) do
+            if itemID ~= preferredItem then
+                ok, result = pcall(C_Item.IsItemInRange, itemID, unit)
+                if ok and not IsSecret(result) and result ~= nil then
+                    itemForRange[checker.yards] = itemID
+                    return result
+                end
+            end
         end
+        return nil
     elseif checker.spell then
         if not (C_Spell and C_Spell.IsSpellInRange) then return nil end
         ok, result = pcall(C_Spell.IsSpellInRange, checker.spell, unit)
@@ -513,7 +499,7 @@ local function RunChecker(checker, unit)
         return nil
     end
 
-    if IsSecret(result) then
+    if IsSecret(result) or result == nil then
         return nil
     end
 
@@ -969,7 +955,6 @@ end
 local function ToggleAddonEnabled()
     if not db then return end
     db.enabled = not db.enabled
-    db.alertsEnabled = true
     if ResetProximityAlertState then ResetProximityAlertState() end
     if ResetStealthNoticeState then ResetStealthNoticeState() end
     if RefreshAllPlates then RefreshAllPlates() end
@@ -1116,8 +1101,6 @@ end
 
 local function CreateAlertControl()
     if not db then return end
-    -- Ensure alertsEnabled is not stuck off from legacy 3-state button
-    db.alertsEnabled = true
 
     CreateMinimapButton()
 
@@ -1666,13 +1649,6 @@ local function UpdateRow(row, unit, delta)
 
     if not haveDistance then
         SetSnapshot(row, radius, radiusUncertain, npcID, PlayerUsesStealthAggroModel(), false, nil, nil, nil, nil, nil, nil)
-        if db.hideFarMobs then
-            row.currentBarValue = nil
-            row.targetBarValue = nil
-            row.currentR = nil
-            row:Hide()
-            return
-        end
         row.targetBarValue = 0
         row.currentBarValue = 0
         row.bar:SetValue(0)
@@ -1890,7 +1866,7 @@ local function UpdateStealthPreDetectionNotice()
     end
 
     local now = GetTime and GetTime() or 0
-    local bestEntry
+    local bestState, bestScore
     local seen = {}
 
     for unit, row in pairs(activeRows) do
@@ -1900,7 +1876,7 @@ local function UpdateStealthPreDetectionNotice()
                 seen[guid] = true
                 local state = stealthNoticeStates[guid]
                 if not state then
-                    state = { inside = false }
+                    state = {}
                     stealthNoticeStates[guid] = state
                 end
 
@@ -1911,19 +1887,18 @@ local function UpdateStealthPreDetectionNotice()
                 local readable = snap and snap.valid and snap.haveDistance and type(lowMargin) == "number"
 
                 if known and threatActive then
-                    state.inside = false
+                    state.alerted = false
                 elseif readable then
-                    local insideStealthDetection = type(lowMargin) == "number" and lowMargin < 0
+                    local insideStealthDetection = lowMargin < 0
                     local clearlyOutside = lowMargin > STEALTH_NOTICE_REARM_MARGIN
 
-                    if insideStealthDetection and not state.inside then
-                        state.inside = true
+                    if insideStealthDetection and not state.alerted then
                         local score = highMargin or lowMargin
-                        if not bestEntry or score < bestEntry.score then
-                            bestEntry = { unit = unit, guid = guid, score = score }
+                        if not bestState or score < bestScore then
+                            bestState, bestScore = state, score
                         end
                     elseif clearlyOutside then
-                        state.inside = false
+                        state.alerted = false
                     end
                 end
             end
@@ -1936,7 +1911,8 @@ local function UpdateStealthPreDetectionNotice()
         end
     end
 
-    if bestEntry and (now - stealthNoticeLastAt) >= STEALTH_NOTICE_GLOBAL_COOLDOWN then
+    if bestState and (now - stealthNoticeLastAt) >= STEALTH_NOTICE_GLOBAL_COOLDOWN then
+        bestState.alerted = true
         stealthNoticeLastAt = now
         ShowStealthNotice()
     end
@@ -2211,6 +2187,15 @@ end
 -------------------------------------------------------------------------------
 -- Config Window (UI)
 -------------------------------------------------------------------------------
+
+local function GetSharedMedia()
+    local stubType = type(LibStub)
+    if stubType ~= "table" and stubType ~= "function" then return nil end
+    local ok, media = pcall(LibStub, "LibSharedMedia-3.0", true)
+    if ok and type(media) == "table" and type(media.List) == "function" and type(media.Fetch) == "function" then
+        return media
+    end
+end
 
 local function CreateConfigFrame()
     if configFrame then return configFrame end
@@ -2693,18 +2678,16 @@ local function CreateConfigFrame()
             for _, item in ipairs(list) do
                 seen[item.path:lower()] = true
             end
-            if type(LibStub) == "function" then
-                local ok, lsm = pcall(LibStub, "LibSharedMedia-3.0", true)
-                if ok and lsm and type(lsm.List) == "function" and type(lsm.Fetch) == "function" then
-                    local names = lsm:List("font")
-                    if type(names) == "table" then
-                        for _, name in ipairs(names) do
-                            if #list >= 30 then break end
-                            local path = lsm:Fetch("font", name)
-                            if type(path) == "string" and not seen[path:lower()] then
-                                seen[path:lower()] = true
-                                list[#list + 1] = { label = name, path = path }
-                            end
+            local lsm = GetSharedMedia()
+            if lsm then
+                local names = lsm:List("font")
+                if type(names) == "table" then
+                    for _, name in ipairs(names) do
+                        if #list >= 30 then break end
+                        local path = lsm:Fetch("font", name)
+                        if type(path) == "string" and not seen[path:lower()] then
+                            seen[path:lower()] = true
+                            list[#list + 1] = { label = name, path = path }
                         end
                     end
                 end
@@ -2833,18 +2816,16 @@ local function CreateConfigFrame()
             for _, item in ipairs(list) do
                 seen[item.path:lower()] = true
             end
-            if type(LibStub) == "function" then
-                local ok, lsm = pcall(LibStub, "LibSharedMedia-3.0", true)
-                if ok and lsm and type(lsm.List) == "function" and type(lsm.Fetch) == "function" then
-                    local names = lsm:List("statusbar")
-                    if type(names) == "table" then
-                        for _, name in ipairs(names) do
-                            if #list >= 60 then break end
-                            local path = lsm:Fetch("statusbar", name)
-                            if type(path) == "string" and not seen[path:lower()] then
-                                seen[path:lower()] = true
-                                list[#list + 1] = { label = name, path = path }
-                            end
+            local lsm = GetSharedMedia()
+            if lsm then
+                local names = lsm:List("statusbar")
+                if type(names) == "table" then
+                    for _, name in ipairs(names) do
+                        if #list >= 60 then break end
+                        local path = lsm:Fetch("statusbar", name)
+                        if type(path) == "string" and not seen[path:lower()] then
+                            seen[path:lower()] = true
+                            list[#list + 1] = { label = name, path = path }
                         end
                     end
                 end
