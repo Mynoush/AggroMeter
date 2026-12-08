@@ -4,6 +4,29 @@ All notable changes to **AggroMeter** will be documented in this file.
 
 ---
 
+## [Unreleased]
+
+### Fixes
+- **Stale danger background:** Bars whose distance becomes unreadable now reset to the neutral background instead of keeping a previous red danger/aggro state.
+- **Recycled nameplates:** A nameplate reused for a new mob no longer inherits the previous mob's `AGGRO!` flash or bar animation.
+- **Test Stealth Cue:** The `Test Stealth Cue (!)` button and `/am test stealth` now stay visible for the full preview instead of being hidden on the next update when the player is not stealthed.
+- **`/am debug`:** No longer errors when the nameplate API is unavailable.
+- **Settings window sync:** Slash commands now refresh the settings window when it is open.
+
+### Performance
+- Item range checks back off for 0.5s on units where no range item is readable, instead of re-scanning every item on every update.
+- The target proximity alert reuses the target nameplate's measurement instead of range-checking the target twice per update.
+- Group-combat detection skips the party/raid threat scan for mobs that are not in combat.
+- `SPELLS_CHANGED` bursts trigger a single spellbook rescan.
+- Stealth pre-detection tracking no longer allocates new tables on every update.
+
+### Code quality
+- Slash commands are table-driven (`/am <toggle> [on|off]`, `/am <setting> <value>`); `/am help` now lists every command.
+- Shared helpers for hiding rows, aggro circles, row alpha and enabling/disabling the addon.
+- The addon version is read from the `.toc` metadata.
+
+---
+
 ## [1.1.0] - Live Preview, Custom Icon, Native Options & Performance Upgrade
 
 ### New Features
