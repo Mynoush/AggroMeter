@@ -316,6 +316,20 @@ local tradeCheckBroken = false
 local interactBlocked = false
 local interactYards = { [3] = 8, [2] = 9, [4] = 28 }
 
+-- When no item of a bracket can be read for a unit, skip that bracket for a
+-- short time instead of re-scanning every candidate item on each update.
+-- Keyed by unit token (bounded set) and validated by GUID.
+local ITEM_RANGE_RETRY_INTERVAL = 0.5
+local itemRangeBackoff = {}
+
+local function ClearItemRangeBackoff(unit)
+    if unit then
+        itemRangeBackoff[unit] = nil
+    else
+        wipe(itemRangeBackoff)
+    end
+end
+
 local function ItemReady(itemID)
     if not (C_Item and C_Item.GetItemInfo) then
         return false
@@ -466,6 +480,21 @@ local function RunChecker(checker, unit)
 
     if checker.items then
         if not (C_Item and C_Item.IsItemInRange) then return nil end
+
+        local guid = UnitGUID(unit)
+        if IsSecret(guid) or type(guid) ~= "string" then guid = nil end
+        local now = GetTime and GetTime() or 0
+        local backoff = itemRangeBackoff[unit]
+        if backoff and backoff.guid ~= guid then
+            wipe(backoff)
+            backoff.guid = guid
+        end
+        local retryAt = backoff and backoff[checker.yards]
+        if retryAt then
+            if now < retryAt then return nil end
+            backoff[checker.yards] = nil
+        end
+
         local preferredItem = itemForRange[checker.yards]
         if preferredItem then
             ok, result = pcall(C_Item.IsItemInRange, preferredItem, unit)
@@ -482,6 +511,12 @@ local function RunChecker(checker, unit)
                 end
             end
         end
+
+        if not backoff then
+            backoff = { guid = guid }
+            itemRangeBackoff[unit] = backoff
+        end
+        backoff[checker.yards] = now + ITEM_RANGE_RETRY_INTERVAL
         return nil
     elseif checker.spell then
         if not (C_Spell and C_Spell.IsSpellInRange) then return nil end
@@ -1655,6 +1690,7 @@ local function UpdateRow(row, unit, delta)
         row.targetR, row.targetG, row.targetB = unpack(COLOR_UNKNOWN)
         row.currentR, row.currentG, row.currentB = row.targetR, row.targetG, row.targetB
         row.bar:SetStatusBarColor(row.targetR, row.targetG, row.targetB)
+        row.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
         row.text:SetText(db.showText and FormatRadius(radius) or "")
         SetRowTextColor(row, "unknown")
         if db.fadeNonTarget and not AsBool(UnitIsUnit(unit, "target"), false) and not AsBool(UnitIsUnit(unit, "mouseover"), false) then
@@ -2110,6 +2146,7 @@ end
 
 local function OnPlateAdded(unit)
     visiblePlateUnits[unit] = true
+    ClearItemRangeBackoff(unit)
 
     local plate = C_NamePlate and C_NamePlate.GetNamePlateForUnit and C_NamePlate.GetNamePlateForUnit(unit)
     if not plate or plate:IsForbidden() then return end
@@ -2150,6 +2187,7 @@ end
 
 local function OnPlateRemoved(unit)
     visiblePlateUnits[unit] = nil
+    ClearItemRangeBackoff(unit)
     local row = activeRows[unit]
     if row and row.engagementGUID then
         engagementStates[row.engagementGUID] = nil
@@ -3832,6 +3870,7 @@ SlashCmdList.AGGROMETER = function(input)
             " activePlates=" .. tostring(#C_NamePlate.GetNamePlates()))
         DebugTarget()
     elseif command == "reload" then
+        ClearItemRangeBackoff()
         LoadRangeItems()
         LoadSpellRangeChecks()
         SetRaceInteractRanges()
@@ -3888,6 +3927,7 @@ eventFrame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
 eventFrame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
 eventFrame:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 eventFrame:RegisterEvent("SPELLS_CHANGED")
+eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 
 eventFrame:SetScript("OnEvent", function(_, event, ...)
     if event == "ADDON_LOADED" then
@@ -3939,6 +3979,8 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
     elseif event == "SPELLS_CHANGED" then
         LoadSpellRangeChecks()
         RefreshAllPlates()
+    elseif event == "PLAYER_TARGET_CHANGED" then
+        ClearItemRangeBackoff("target")
     elseif event == "GET_ITEM_INFO_RECEIVED" then
         local itemID, success = ...
         OnItemLoaded(itemID, success)
