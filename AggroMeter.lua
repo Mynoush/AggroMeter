@@ -1,7 +1,17 @@
 local addonName = ...
-local ADDON_VERSION = "1.1.0"
 
-local UPDATE_INTERVAL = 0.10
+local function ReadAddonVersion()
+    local getMetadata = (C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata
+    if type(getMetadata) == "function" then
+        local ok, version = pcall(getMetadata, addonName or "AggroMeter", "Version")
+        if ok and type(version) == "string" and version ~= "" then
+            return version
+        end
+    end
+    return "1.1.0"
+end
+
+local ADDON_VERSION = ReadAddonVersion()
 local DISPLAY_STAGES = 20
 local DEFAULT_WIDTH = 116
 local DEFAULT_HEIGHT = 8
@@ -11,6 +21,7 @@ local COLOR_SAFE = { 0.15, 0.80, 0.25 }
 local COLOR_CAUTION = { 1.00, 0.72, 0.10 }
 local COLOR_DANGER = { 0.90, 0.18, 0.12 }
 local COLOR_UNKNOWN = { 0.45, 0.55, 0.70 }
+local ROW_BG_NEUTRAL = { 0.03, 0.03, 0.03, 0.78 }
 
 local TEXT_LIGHT = { 1.00, 1.00, 1.00 }
 
@@ -173,6 +184,15 @@ local function UnitInGroupCombat(unit)
         end
     end
 
+    -- A mob that is not in combat cannot have a threat entry for any group
+    -- member, so skip the (potentially 40-member) threat scan below.
+    if type(UnitAffectingCombat) == "function" then
+        local ok, inCombat = pcall(UnitAffectingCombat, unit)
+        if ok and not IsSecret(inCombat) and inCombat == false then
+            return false
+        end
+    end
+
     if type(IsInRaid) == "function" and AsBool(IsInRaid(), false) then
         local n = (type(GetNumGroupMembers) == "function" and GetNumGroupMembers()) or 40
         for i = 1, n do
@@ -266,7 +286,7 @@ local function ComputePullRadius(unit)
     local minimumRadius = stealthModelActive and 0 or 5
 
     if not playerLevel then
-        return baseRadius, true, nil, nil
+        return baseRadius, true, nil, nil, stealthModelActive
     end
 
     if not mobLevel then
@@ -289,7 +309,7 @@ local function ComputePullRadius(unit)
         end
     end
 
-    return radius, uncertain, npcID, override
+    return radius, uncertain, npcID, override, stealthModelActive
 end
 
 -------------------------------------------------------------------------------
@@ -987,16 +1007,27 @@ local function SetAlertMode(mode, announce)
     return true
 end
 
-local function ToggleAddonEnabled()
+local function RefreshConfigIfShown()
+    if configFrame and configFrame:IsShown() and configFrame.Refresh then
+        configFrame:Refresh()
+    end
+end
+
+local function SetAddonEnabled(enabled, skipConfigRefresh)
     if not db then return end
-    db.enabled = not db.enabled
+    db.enabled = enabled and true or false
     if ResetProximityAlertState then ResetProximityAlertState() end
     if ResetStealthNoticeState then ResetStealthNoticeState() end
     if RefreshAllPlates then RefreshAllPlates() end
     UpdateAlertControlButton()
-    if configFrame and configFrame:IsShown() and configFrame.Refresh then
-        configFrame:Refresh()
+    if not skipConfigRefresh then
+        RefreshConfigIfShown()
     end
+end
+
+local function ToggleAddonEnabled()
+    if not db then return end
+    SetAddonEnabled(not db.enabled)
 end
 
 _G.AggroMeter_OnAddonCompartmentClick = function(_, buttonName)
@@ -1372,7 +1403,7 @@ local function CreatePlateRow(plate)
     row.bg = row:CreateTexture(nil, "BACKGROUND")
     row.bg:SetPoint("TOPLEFT", row, "TOPLEFT", 0, -1)
     row.bg:SetPoint("BOTTOMRIGHT", row, "BOTTOMRIGHT", 0, 1)
-    row.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
+    row.bg:SetColorTexture(unpack(ROW_BG_NEUTRAL))
 
     row.bar = CreateFrame("StatusBar", nil, row)
     row.bar:SetPoint("TOPLEFT", row, "TOPLEFT", 1, -2)
@@ -1529,9 +1560,34 @@ local function MarginColor(value, lowMargin, highMargin)
     return unpack(COLOR_SAFE)
 end
 
-local function SetRowTextColor(row, state)
+local function ResetRowTextColor(row)
     row.text:SetTextColor(unpack(TEXT_LIGHT))
     row.text:SetAlpha(1)
+end
+
+local function SetAggroCirclesShown(row, shown)
+    if row.aggroCircleLeft then row.aggroCircleLeft:SetShown(shown) end
+    if row.aggroCircleRight then row.aggroCircleRight:SetShown(shown) end
+end
+
+-- Hides a row and forgets its measured/animated state.
+local function HideRow(row)
+    ResetSnapshot(row)
+    SetAggroCirclesShown(row, false)
+    row.currentBarValue = nil
+    row.targetBarValue = nil
+    row.currentR = nil
+    row:Hide()
+end
+
+local function ApplyRowAlpha(row, unit, baseAlpha, allowFade)
+    if allowFade and db.fadeNonTarget
+        and not AsBool(UnitIsUnit(unit, "target"), false)
+        and not AsBool(UnitIsUnit(unit, "mouseover"), false) then
+        row:SetAlpha(baseAlpha * 0.55)
+    else
+        row:SetAlpha(baseAlpha)
+    end
 end
 
 local function AnimateRowBar(row, frameDelta)
@@ -1590,7 +1646,7 @@ local function AnimateRowBar(row, frameDelta)
     end
 end
 
-local function UpdateRow(row, unit, delta)
+local function UpdateRow(row, unit)
     local plate = row:GetParent()
     if plate and not plate:IsForbidden() then
         row:SetFrameLevel(plate:GetFrameLevel() + 30)
@@ -1600,11 +1656,7 @@ local function UpdateRow(row, unit, delta)
     end
 
     if not db.enabled or not UnitIsHostileMob(unit) then
-        ResetSnapshot(row)
-        row.currentBarValue = nil
-        row.targetBarValue = nil
-        row.currentR = nil
-        row:Hide()
+        HideRow(row)
         return
     end
 
@@ -1633,80 +1685,54 @@ local function UpdateRow(row, unit, delta)
                 row.text:SetTextColor(1.00, 0.35, 0.30)
             end
             row.text:SetText("AGGRO!")
-            if row.aggroCircleLeft then row.aggroCircleLeft:Show() end
-            if row.aggroCircleRight then row.aggroCircleRight:Show() end
+            SetAggroCirclesShown(row, true)
             row:Show()
             return
         end
         if db.hideInCombatSelf ~= false then
-            if row.aggroCircleLeft then row.aggroCircleLeft:Hide() end
-            if row.aggroCircleRight then row.aggroCircleRight:Hide() end
-            row.currentBarValue = nil
-            row.targetBarValue = nil
-            row.currentR = nil
-            row:Hide()
+            HideRow(row)
             return
         end
     end
 
-    if db.hideInCombatGroup ~= false and UnitInGroupCombat(unit) then
-        ResetSnapshot(row)
-        row.currentBarValue = nil
-        row.targetBarValue = nil
-        row.currentR = nil
-        if row.aggroCircleLeft then row.aggroCircleLeft:Hide() end
-        if row.aggroCircleRight then row.aggroCircleRight:Hide() end
-        row:Hide()
+    if (db.hideInCombatGroup ~= false and UnitInGroupCombat(unit))
+        or (db.hideInCombatOther ~= false and UnitInOtherCombat(unit)) then
+        HideRow(row)
         return
     end
 
-    if db.hideInCombatOther ~= false and UnitInOtherCombat(unit) then
-        ResetSnapshot(row)
-        row.currentBarValue = nil
-        row.targetBarValue = nil
-        row.currentR = nil
-        if row.aggroCircleLeft then row.aggroCircleLeft:Hide() end
-        if row.aggroCircleRight then row.aggroCircleRight:Hide() end
-        row:Hide()
-        return
-    end
-
-    if row.aggroCircleLeft then row.aggroCircleLeft:Hide() end
-    if row.aggroCircleRight then row.aggroCircleRight:Hide() end
+    SetAggroCirclesShown(row, false)
 
     row:SetScale(db.scale or 1.0)
 
     local baseAlpha = Clamp((db and db.barAlpha) or 1.0, 0.25, 1.0)
-    local radius, radiusUncertain, npcID = ComputePullRadius(unit)
+    local radius, radiusUncertain, npcID, _, stealthModelActive = ComputePullRadius(unit)
     local low, high, haveDistance = MeasureRangeBracket(unit)
 
     row.bar:SetMinMaxValues(0, db.maxMargin)
 
     if not haveDistance then
-        SetSnapshot(row, radius, radiusUncertain, npcID, PlayerUsesStealthAggroModel(), false, nil, nil, nil, nil, nil, nil)
+        SetSnapshot(row, radius, radiusUncertain, npcID, stealthModelActive, false, nil, nil, nil, nil, nil, nil)
         row.targetBarValue = 0
         row.currentBarValue = 0
         row.bar:SetValue(0)
         row.targetR, row.targetG, row.targetB = unpack(COLOR_UNKNOWN)
         row.currentR, row.currentG, row.currentB = row.targetR, row.targetG, row.targetB
         row.bar:SetStatusBarColor(row.targetR, row.targetG, row.targetB)
-        row.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
+        row.bg:SetColorTexture(unpack(ROW_BG_NEUTRAL))
         row.text:SetText(db.showText and FormatRadius(radius) or "")
-        SetRowTextColor(row, "unknown")
-        if db.fadeNonTarget and not AsBool(UnitIsUnit(unit, "target"), false) and not AsBool(UnitIsUnit(unit, "mouseover"), false) then
-            row:SetAlpha(baseAlpha * 0.55)
-        else
-            row:SetAlpha(baseAlpha)
-        end
+        ResetRowTextColor(row)
+        ApplyRowAlpha(row, unit, baseAlpha, true)
         row:Show()
         return
     end
 
     local value, lowMargin, highMargin, marginText = FormatMargin(low, high, radius)
     local state = MarginState(value, lowMargin, highMargin)
-    SetSnapshot(row, radius, radiusUncertain, npcID, PlayerUsesStealthAggroModel(), true, low, high, value, lowMargin, highMargin, state)
+    SetSnapshot(row, radius, radiusUncertain, npcID, stealthModelActive, true, low, high, value, lowMargin, highMargin, state)
 
     if db.hideFarMobs and type(lowMargin) == "number" and lowMargin >= db.maxMargin then
+        -- Keep the snapshot: stealth/target alerts may still read it.
         row.currentBarValue = nil
         row.targetBarValue = nil
         row.currentR = nil
@@ -1731,15 +1757,8 @@ local function UpdateRow(row, unit, delta)
         row.bar:SetStatusBarColor(r, g, b)
     end
 
-    SetRowTextColor(row, state:lower())
-
-    if db.fadeNonTarget and state ~= "DANGER"
-        and not AsBool(UnitIsUnit(unit, "target"), false)
-        and not AsBool(UnitIsUnit(unit, "mouseover"), false) then
-        row:SetAlpha(baseAlpha * 0.55)
-    else
-        row:SetAlpha(baseAlpha)
-    end
+    ResetRowTextColor(row)
+    ApplyRowAlpha(row, unit, baseAlpha, state ~= "DANGER")
 
     local atZeroRange = (highMargin and highMargin <= 0) or (value <= 0)
 
@@ -1770,7 +1789,7 @@ local function UpdateRow(row, unit, delta)
     elseif atZeroRange then
         row.bg:SetColorTexture(0.42, 0.04, 0.02, 0.88)
     else
-        row.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
+        row.bg:SetColorTexture(unpack(ROW_BG_NEUTRAL))
     end
 
     row:Show()
@@ -1829,6 +1848,7 @@ local STEALTH_NOTICE_REARM_MARGIN = 3
 local STEALTH_NOTICE_GLOBAL_COOLDOWN = 0.80
 local STEALTH_NOTICE_DISPLAY_TIME = 0.70
 local stealthNoticeStates = {}
+local stealthNoticeSeen = {}
 local stealthNoticeLastAt = -100
 local stealthNoticeFrame
 
@@ -1869,8 +1889,17 @@ local function CreateStealthNoticeFrame()
     end)
 end
 
+-- Forget per-mob tracking only. Used on every update while the notice is
+-- inactive, so it must not allocate or hide a notice that is still fading
+-- out (e.g. the "Test Stealth Cue" preview).
+local function ClearStealthNoticeTracking()
+    if next(stealthNoticeStates) ~= nil then
+        wipe(stealthNoticeStates)
+    end
+end
+
 ResetStealthNoticeState = function()
-    stealthNoticeStates = {}
+    ClearStealthNoticeTracking()
     if stealthNoticeFrame then
         stealthNoticeFrame.hideAt = nil
         stealthNoticeFrame:Hide()
@@ -1893,17 +1922,18 @@ end
 
 local function UpdateStealthPreDetectionNotice()
     if not db or not db.enabled or not db.alertsEnabled or not db.warningEnabled or not db.stealthNoticeEnabled then
-        ResetStealthNoticeState()
+        ClearStealthNoticeTracking()
         return
     end
     if SafeUnitIsDead("player") or not PlayerUsesStealthAggroModel() then
-        ResetStealthNoticeState()
+        ClearStealthNoticeTracking()
         return
     end
 
     local now = GetTime and GetTime() or 0
     local bestState, bestScore
-    local seen = {}
+    local seen = stealthNoticeSeen
+    wipe(seen)
 
     for unit, row in pairs(activeRows) do
         if UnitExists(unit) and not SafeUnitIsDead(unit) and UnitIsHostileMob(unit) then
@@ -1972,12 +2002,31 @@ local function TriggerProximityBanner(message, soundTier, soundKey, force)
     end
 end
 
+-- Returns the snapshot measured this update by the target's own nameplate
+-- row, so the target is not range-checked twice per update.
+local function TargetPlateSnapshot()
+    if not (C_NamePlate and C_NamePlate.GetNamePlateForUnit) then return nil end
+    local ok, plate = pcall(C_NamePlate.GetNamePlateForUnit, "target")
+    if not ok or not plate then return nil end
+    local row = plateRows[plate]
+    if not row or not row.unit or activeRows[row.unit] ~= row then return nil end
+    local snap = row.lastSnapshot
+    if snap and snap.valid then return snap end
+    return nil
+end
+
 local function GetTargetProximityAlert(unit)
     if not UnitIsHostileMob(unit) then return nil end
 
-    local radius = ComputePullRadius(unit)
-    local low, high, haveDistance = MeasureRangeBracket(unit)
-    if not haveDistance or type(low) ~= "number" or type(high) ~= "number" then
+    local radius, low, high, haveDistance
+    local snap = (unit == "target") and TargetPlateSnapshot()
+    if snap then
+        radius, low, high, haveDistance = snap.radius, snap.low, snap.high, snap.haveDistance
+    else
+        radius = ComputePullRadius(unit)
+        low, high, haveDistance = MeasureRangeBracket(unit)
+    end
+    if not haveDistance or type(low) ~= "number" or type(high) ~= "number" or type(radius) ~= "number" then
         return nil
     end
 
@@ -2196,8 +2245,15 @@ local function OnPlateRemoved(unit)
         ClearUnitEngagementState(unit)
     end
     if row then
+        -- Nameplate frames are recycled between mobs: drop any animation or
+        -- pull-flash state so it cannot show up on the next unit.
         row:Hide()
         row.unit = nil
+        row.pullFlashUntil = nil
+        row.currentBarValue = nil
+        row.targetBarValue = nil
+        row.currentR = nil
+        ResetSnapshot(row)
         activeRows[unit] = nil
     end
 end
@@ -3102,7 +3158,7 @@ local function CreateConfigFrame()
         CreateCheck(cardBarText, "Enabled",
             function() return L.CHECK_ENABLED end, function() return L.DESC_ENABLED end,
             12, -32, function() return db.enabled end,
-            function(v) db.enabled = v; ResetProximityAlertState(); ResetStealthNoticeState(); UpdateAlertControlButton() end, 165
+            function(v) SetAddonEnabled(v, true) end, 165
         )
         CreateCheck(cardBarText, "ShowText",
             function() return L.CHECK_SHOWTEXT end, function() return L.DESC_SHOWTEXT end,
@@ -3483,57 +3539,134 @@ local function DebugTarget()
     end
 end
 
+-- Parses "on" / "off" / "" (toggle). Returns the new boolean, or nil when the
+-- argument is not recognised.
+local function ParseToggle(arg, current)
+    local choice = (arg or ""):lower()
+    if choice == "on" then return true end
+    if choice == "off" then return false end
+    if choice == "" then return not current end
+    return nil
+end
+
+local function RefreshPlatesAfterChange()
+    RefreshAllPlates()
+end
+
+local function ForgetLastSound()
+    lastSoundKey = nil
+end
+
+-- Boolean settings: /am <command> [on|off]
+local TOGGLE_COMMANDS = {
+    text          = { key = "showText", label = "text", after = RefreshPlatesAfterChange },
+    compact       = { key = "compactText", label = "compactText", after = RefreshPlatesAfterChange },
+    status        = { key = "statusText", label = "SAFE/CAUTION/DANGER text", after = RefreshPlatesAfterChange },
+    warning       = { key = "warningEnabled", label = "warning", after = function() ResetProximityAlertState() end },
+    nativesound   = { key = "useNativeSounds", label = "useNativeSounds", after = ForgetLastSound },
+    stealthnotice = { key = "stealthNoticeEnabled", label = "Stealth pre-detection alert", after = function() ResetStealthNoticeState() end },
+    sound         = { key = "soundEnabled", label = "sound", after = function() ForgetLastSound(); UpdateAlertControlButton() end },
+    pullalert     = { key = "pullAlertEnabled", label = "actual aggro alert" },
+    invert        = { key = "invertBar", label = "invertBar", after = RefreshPlatesAfterChange },
+    hideself      = { key = "hideInCombatSelf", label = "hideInCombatSelf", after = RefreshPlatesAfterChange },
+    hidegroup     = { key = "hideInCombatGroup", label = "hideInCombatGroup", after = RefreshPlatesAfterChange },
+    hideother     = { key = "hideInCombatOther", label = "hideInCombatOther", after = RefreshPlatesAfterChange },
+    smooth        = { key = "smoothBar", label = "smoothBar", after = RefreshPlatesAfterChange },
+    dim           = { key = "fadeNonTarget", label = "fadeNonTarget", after = RefreshPlatesAfterChange },
+    hidefar       = { key = "hideFarMobs", label = "hideFarMobs", after = RefreshPlatesAfterChange },
+    keepaggro     = { key = "keepGroupAggro", label = "keepGroupAggro", after = RefreshPlatesAfterChange },
+}
+TOGGLE_COMMANDS.native = TOGGLE_COMMANDS.nativesound
+TOGGLE_COMMANDS.stealthalert = TOGGLE_COMMANDS.stealthnotice
+TOGGLE_COMMANDS.invertbar = TOGGLE_COMMANDS.invert
+TOGGLE_COMMANDS.fade = TOGGLE_COMMANDS.dim
+TOGGLE_COMMANDS.groupaggro = TOGGLE_COMMANDS.keepaggro
+
+-- Numeric settings: /am <command> <value>
+local NUMBER_COMMANDS = {
+    alpha    = { key = "barAlpha", min = 0.25, max = 1.00, format = "barAlpha %.2f", usage = "/am alpha <0.25-1.00>" },
+    scale    = { key = "scale", min = 0.75, max = 1.50, format = "scale %.2f", usage = "/am scale <0.75-1.50>" },
+    width    = { key = "width", min = 80, max = 220, format = "width %d", usage = "/am width <80-220>", round = true },
+    height   = { key = "height", min = 4, max = 20, format = "height %d", usage = "/am height <4-20>", round = true },
+    offsety  = { key = "offsetY", min = -50, max = 50, format = "offsetY %d", usage = "/am offsety <-50 to 50>", round = true },
+    fontsize = { key = "fontSize", min = 6, max = 24, format = "fontSize %d", usage = "/am fontsize <6-24>", round = true },
+    rate     = { key = "updateRate", min = 5, max = 60, usage = "/am rate <5-60>", round = true, refreshPlates = false,
+                 message = function(v) return string.format("updateRate %d Hz (%d ms)", v, Round(1000 / v)) end },
+}
+NUMBER_COMMANDS.opacity = NUMBER_COMMANDS.alpha
+NUMBER_COMMANDS.y = NUMBER_COMMANDS.offsety
+NUMBER_COMMANDS.size = NUMBER_COMMANDS.fontsize
+NUMBER_COMMANDS.updaterate = NUMBER_COMMANDS.rate
+NUMBER_COMMANDS.fps = NUMBER_COMMANDS.rate
+
+local FONT_SHORTCUTS = {
+    default  = "Fonts\\FRIZQT__.TTF",
+    friz     = "Fonts\\FRIZQT__.TTF",
+    arial    = "Fonts\\ARIALN.TTF",
+    morpheus = "Fonts\\MORPHEUS.TTF",
+    skurri   = "Fonts\\SKURRI.TTF",
+    ["2002"] = "Fonts\\2002.TTF",
+    ["2002b"] = "Fonts\\2002B.TTF",
+    ["2002bold"] = "Fonts\\2002B.TTF",
+    friends  = "Fonts\\FRIENDS.TTF",
+    nimrod   = "Fonts\\NIM_____.ttf",
+}
+
 SLASH_AGGROMETER1 = "/aggrometer"
 SLASH_AGGROMETER2 = "/am"
 SlashCmdList.AGGROMETER = function(input)
+    if not db then return end
     local command, arg = (input or ""):match("^%s*(%S*)%s*(.-)%s*$")
     command = (command or ""):lower()
+    arg = arg or ""
+    local choice = arg:lower()
 
     if command == "" or command == "help" then
-        Print("/am config (open settings) | on | off | alerts [all|icon|off] | test [stealth]")
-        Print("/am text | status [on|off] | compact [on|off] | warning [on|off] | sound [on|off] | nativesound [on|off]")
-        Print("/am stealthnotice [on|off] | pullalert [on|off] | pos [below|above] | alpha <0.25-1.00>")
-        Print("/am scale <0.75-1.50> | width <80-220> | height <4-20> | offsety <-50 to 50> | fontsize <6-24>")
-        Print("/am font <friz|arial|morpheus|skurri|path> | rate <5-60> | unit [meters|yards] | lang [en|pt] | debug | reload")
+        Print("/am config (open settings) | on | off | alerts [all|icon|off] | test [stealth] | debug | reload")
+        Print("/am text | status | compact | warning | sound | nativesound | stealthnotice | pullalert  [on|off]")
+        Print("/am invert | smooth | dim | hidefar | hideself | hidegroup | hideother | keepaggro  [on|off]")
+        Print("/am pos [below|above] | alpha <0.25-1.00> | scale <0.75-1.50> | width <80-220> | height <4-20>")
+        Print("/am offsety <-50 to 50> | fontsize <6-24> | rate <5-60> | font <friz|arial|morpheus|skurri|path>")
+        Print("/am unit [meters|yards] | lang [en|pt]")
+        return
+    end
+
+    local toggle = TOGGLE_COMMANDS[command]
+    if toggle then
+        local value = ParseToggle(arg, db[toggle.key])
+        if value == nil then
+            Print("usage: /am " .. command .. " [on|off]")
+            return
+        end
+        db[toggle.key] = value
+        if toggle.after then toggle.after() end
+        RefreshConfigIfShown()
+        Print(toggle.label .. " " .. (value and "on" or "off"))
+        return
+    end
+
+    local number = NUMBER_COMMANDS[command]
+    if number then
+        local value = tonumber(arg)
+        if not value then
+            Print("usage: " .. number.usage)
+            return
+        end
+        if number.round then value = Round(value) end
+        value = Clamp(value, number.min, number.max)
+        db[number.key] = value
+        if number.refreshPlates ~= false then RefreshAllPlates() end
+        RefreshConfigIfShown()
+        Print(number.message and number.message(value) or string.format(number.format, value))
         return
     end
 
     if command == "config" or command == "options" or command == "ui" or command == "menu" then
         ToggleConfigFrame()
-    elseif command == "on" then
-        db.enabled = true
-        ResetProximityAlertState()
-        ResetStealthNoticeState()
-        UpdateAlertControlButton()
-        RefreshAllPlates()
-        Print("enabled")
-    elseif command == "off" then
-        db.enabled = false
-        ResetProximityAlertState()
-        ResetStealthNoticeState()
-        UpdateAlertControlButton()
-        RefreshAllPlates()
-        Print("disabled")
-    elseif command == "text" then
-        db.showText = not db.showText
-        RefreshAllPlates()
-        Print("text " .. (db.showText and "on" or "off"))
-    elseif command == "compact" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.compactText = true
-        elseif choice == "off" then
-            db.compactText = false
-        elseif choice == "" then
-            db.compactText = not db.compactText
-        else
-            Print("usage: /am compact [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("compactText " .. (db.compactText and "on" or "off"))
+    elseif command == "on" or command == "off" then
+        SetAddonEnabled(command == "on")
+        Print(command == "on" and "enabled" or "disabled")
     elseif command == "pos" or command == "position" then
-        local choice = (arg or ""):lower()
         if choice == "above" or choice == "top" then
             db.barPosition = "above"
         elseif choice == "below" or choice == "bottom" then
@@ -3544,330 +3677,49 @@ SlashCmdList.AGGROMETER = function(input)
             Print("usage: /am pos [below|above]")
             return
         end
-        if configFrame and configFrame:IsShown() then
-            configFrame:Refresh()
-        end
+        RefreshConfigIfShown()
         RefreshAllPlates()
         Print("barPosition " .. db.barPosition)
-    elseif command == "alpha" or command == "opacity" then
-        local alpha = tonumber(arg)
-        if alpha then
-            db.barAlpha = Clamp(alpha, 0.25, 1.00)
-            if configFrame and configFrame:IsShown() then
-                configFrame:Refresh()
-            end
-            RefreshAllPlates()
-            Print(string.format("barAlpha %.2f", db.barAlpha))
-        else
-            Print("usage: /am alpha <0.25-1.00>")
-        end
-    elseif command == "nativesound" or command == "native" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.useNativeSounds = true
-        elseif choice == "off" then
-            db.useNativeSounds = false
-        elseif choice == "" then
-            db.useNativeSounds = not db.useNativeSounds
-        else
-            Print("usage: /am nativesound [on|off]")
-            return
-        end
-        lastSoundKey = nil
-        if configFrame and configFrame:IsShown() then
-            configFrame:Refresh()
-        end
-        Print("useNativeSounds " .. (db.useNativeSounds and "on" or "off"))
     elseif command == "test" then
-        local choice = (arg or ""):lower()
         if choice == "stealth" then
             ShowStealthNotice(true)
         else
-            local useMeters = db and db.unitSystem == "meters"
+            local useMeters = db.unitSystem == "meters"
             local unitLabel = useMeters and (L.UNIT_M or "M") or (L.UNIT_YD or "yd")
             TriggerProximityBanner((L.ALERT_PREFIX or "AGGRO ALERT") .. " - 3 " .. unitLabel, "danger", "test-slash", true)
         end
-    elseif command == "status" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.statusText = true
-        elseif choice == "off" then
-            db.statusText = false
-        elseif choice == "" then
-            db.statusText = not db.statusText
-        else
-            Print("usage: /am status [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("SAFE/CAUTION/DANGER text " .. (db.statusText and "on" or "off"))
-    elseif command == "warning" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.warningEnabled = true
-        elseif choice == "off" then
-            db.warningEnabled = false
-        elseif choice == "" then
-            db.warningEnabled = not db.warningEnabled
-        else
-            Print("usage: /am warning [on|off]")
-            return
-        end
-        ResetProximityAlertState()
-        Print("warning " .. (db.warningEnabled and "on" or "off"))
     elseif command == "alerts" or command == "alert" then
-        local choice = (arg or ""):lower()
         if choice == "" then
             local mode = AlertModeName()
             if mode == "ON" then choice = "icon"
             elseif mode == "ICON" then choice = "off"
             else choice = "all" end
         end
-        if not SetAlertMode(choice, true) then
+        if SetAlertMode(choice, true) then
+            RefreshConfigIfShown()
+        else
             Print("usage: /am alerts [all|icon|off]")
         end
-    elseif command == "stealthnotice" or command == "stealthalert" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.stealthNoticeEnabled = true
-        elseif choice == "off" then
-            db.stealthNoticeEnabled = false
-        elseif choice == "" then
-            db.stealthNoticeEnabled = not db.stealthNoticeEnabled
-        else
-            Print("usage: /am stealthnotice [on|off]")
-            return
-        end
-        ResetStealthNoticeState()
-        Print("Stealth pre-detection alert " .. (db.stealthNoticeEnabled and "on" or "off"))
-    elseif command == "sound" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.soundEnabled = true
-        elseif choice == "off" then
-            db.soundEnabled = false
-        elseif choice == "" then
-            db.soundEnabled = not db.soundEnabled
-        else
-            Print("usage: /am sound [on|off]")
-            return
-        end
-        lastSoundKey = nil
-        UpdateAlertControlButton()
-        Print("sound " .. (db.soundEnabled and "on" or "off"))
-    elseif command == "pullalert" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.pullAlertEnabled = true
-        elseif choice == "off" then
-            db.pullAlertEnabled = false
-        elseif choice == "" then
-            db.pullAlertEnabled = not db.pullAlertEnabled
-        else
-            Print("usage: /am pullalert [on|off]")
-            return
-        end
-        Print("actual aggro alert " .. (db.pullAlertEnabled and "on" or "off"))
-    elseif command == "scale" then
-        local scale = tonumber(arg)
-        if scale then
-            db.scale = Clamp(scale, 0.75, 1.50)
-            RefreshAllPlates()
-            Print(string.format("scale %.2f", db.scale))
-        else
-            Print("usage: /am scale <0.75-1.50>")
-        end
-    elseif command == "width" then
-        local width = tonumber(arg)
-        if width then
-            db.width = Clamp(width, 80, 220)
-            RefreshAllPlates()
-            Print("width " .. db.width)
-        else
-            Print("usage: /am width <80-220>")
-        end
-    elseif command == "height" then
-        local height = tonumber(arg)
-        if height then
-            db.height = Clamp(height, 4, 20)
-            RefreshAllPlates()
-            Print("height " .. db.height)
-        else
-            Print("usage: /am height <4-20>")
-        end
-    elseif command == "offsety" or command == "y" then
-        local offset = tonumber(arg)
-        if offset then
-            db.offsetY = Clamp(offset, -50, 50)
-            RefreshAllPlates()
-            Print("offsetY " .. db.offsetY)
-        else
-            Print("usage: /am offsety <-50 to 50>")
-        end
-    elseif command == "fontsize" or command == "size" then
-        local size = tonumber(arg)
-        if size then
-            db.fontSize = Clamp(size, 6, 24)
-            RefreshAllPlates()
-            Print("fontSize " .. db.fontSize)
-        else
-            Print("usage: /am fontsize <6-24>")
-        end
     elseif command == "font" then
-        local choice = (arg or ""):lower()
-        if choice == "default" or choice == "friz" then
-            db.fontPath = "Fonts\\FRIZQT__.TTF"
-        elseif choice == "arial" then
-            db.fontPath = "Fonts\\ARIALN.TTF"
-        elseif choice == "morpheus" then
-            db.fontPath = "Fonts\\MORPHEUS.TTF"
-        elseif choice == "skurri" then
-            db.fontPath = "Fonts\\SKURRI.TTF"
-        elseif choice == "2002" then
-            db.fontPath = "Fonts\\2002.TTF"
-        elseif choice == "2002b" or choice == "2002bold" then
-            db.fontPath = "Fonts\\2002B.TTF"
-        elseif choice == "friends" then
-            db.fontPath = "Fonts\\FRIENDS.TTF"
-        elseif choice == "nimrod" then
-            db.fontPath = "Fonts\\NIM_____.ttf"
-        elseif arg and arg ~= "" then
+        if FONT_SHORTCUTS[choice] then
+            db.fontPath = FONT_SHORTCUTS[choice]
+        elseif arg ~= "" then
             db.fontPath = arg
         else
             Print("usage: /am font <friz|arial|morpheus|skurri|2002|2002b|friends|nimrod|path\\to\\font.ttf>")
             return
         end
+        RefreshConfigIfShown()
         RefreshAllPlates()
         Print("font " .. tostring(db.fontPath))
-    elseif command == "invert" or command == "invertbar" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.invertBar = true
-        elseif choice == "off" then
-            db.invertBar = false
-        elseif choice == "" then
-            db.invertBar = not db.invertBar
-        else
-            Print("usage: /am invert [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("invertBar " .. (db.invertBar and "on" or "off"))
-    elseif command == "rate" or command == "updaterate" or command == "fps" then
-        local rate = tonumber(arg)
-        if rate then
-            db.updateRate = Clamp(Round(rate), 5, 60)
-            if configFrame and configFrame:IsShown() then
-                configFrame:Refresh()
-            end
-            Print(string.format("updateRate %d Hz (%d ms)", db.updateRate, Round(1000 / db.updateRate)))
-        else
-            Print("usage: /am rate <5-60>")
-        end
-    elseif command == "hideself" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.hideInCombatSelf = true
-        elseif choice == "off" then
-            db.hideInCombatSelf = false
-        elseif choice == "" then
-            db.hideInCombatSelf = (db.hideInCombatSelf == false)
-        else
-            Print("usage: /am hideself [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("hideInCombatSelf " .. (db.hideInCombatSelf and "on" or "off"))
-    elseif command == "hidegroup" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.hideInCombatGroup = true
-        elseif choice == "off" then
-            db.hideInCombatGroup = false
-        elseif choice == "" then
-            db.hideInCombatGroup = (db.hideInCombatGroup == false)
-        else
-            Print("usage: /am hidegroup [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("hideInCombatGroup " .. (db.hideInCombatGroup and "on" or "off"))
-    elseif command == "hideother" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.hideInCombatOther = true
-        elseif choice == "off" then
-            db.hideInCombatOther = false
-        elseif choice == "" then
-            db.hideInCombatOther = (db.hideInCombatOther == false)
-        else
-            Print("usage: /am hideother [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("hideInCombatOther " .. (db.hideInCombatOther and "on" or "off"))
-    elseif command == "smooth" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.smoothBar = true
-        elseif choice == "off" then
-            db.smoothBar = false
-        elseif choice == "" then
-            db.smoothBar = (db.smoothBar == false)
-        else
-            Print("usage: /am smooth [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("smoothBar " .. (db.smoothBar and "on" or "off"))
-    elseif command == "dim" or command == "fade" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.fadeNonTarget = true
-        elseif choice == "off" then
-            db.fadeNonTarget = false
-        elseif choice == "" then
-            db.fadeNonTarget = not db.fadeNonTarget
-        else
-            Print("usage: /am dim [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("fadeNonTarget " .. (db.fadeNonTarget and "on" or "off"))
-    elseif command == "hidefar" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.hideFarMobs = true
-        elseif choice == "off" then
-            db.hideFarMobs = false
-        elseif choice == "" then
-            db.hideFarMobs = not db.hideFarMobs
-        else
-            Print("usage: /am hidefar [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("hideFarMobs " .. (db.hideFarMobs and "on" or "off"))
-    elseif command == "keepaggro" or command == "groupaggro" then
-        local choice = (arg or ""):lower()
-        if choice == "on" then
-            db.keepGroupAggro = true
-        elseif choice == "off" then
-            db.keepGroupAggro = false
-        elseif choice == "" then
-            db.keepGroupAggro = (db.keepGroupAggro == false)
-        else
-            Print("usage: /am keepaggro [on|off]")
-            return
-        end
-        RefreshAllPlates()
-        Print("keepGroupAggro " .. (db.keepGroupAggro and "on" or "off"))
     elseif command == "debug" then
         local _, build, _, interface = GetBuildInfo()
         local checkerCount = #GetCheckers()
+        local plateCount = 0
+        for _ in pairs(activeRows) do plateCount = plateCount + 1 end
         Print("v=" .. ADDON_VERSION .. " build=" .. tostring(build) .. " interface=" .. tostring(interface) ..
             " checkers=" .. checkerCount .. " spells=" .. #spellCheckers .. " stages=" .. DISPLAY_STAGES ..
-            " activePlates=" .. tostring(#C_NamePlate.GetNamePlates()))
+            " activePlates=" .. plateCount)
         DebugTarget()
     elseif command == "reload" then
         ClearItemRangeBackoff()
@@ -3878,7 +3730,6 @@ SlashCmdList.AGGROMETER = function(input)
         RefreshAllPlates()
         Print("range data refreshed")
     elseif command == "unit" or command == "units" then
-        local choice = (arg or ""):lower()
         if choice == "meters" or choice == "m" then
             db.unitSystem = "meters"
         elseif choice == "yards" or choice == "y" or choice == "yd" then
@@ -3889,10 +3740,10 @@ SlashCmdList.AGGROMETER = function(input)
             Print("usage: /am unit [meters|yards]")
             return
         end
+        RefreshConfigIfShown()
         RefreshAllPlates()
         Print("unit: " .. (db.unitSystem == "meters" and "meters (M)" or "yards (yd)"))
     elseif command == "lang" or command == "language" then
-        local choice = (arg or ""):lower()
         if choice == "en" or choice == "english" then
             db.language = "en"
         elseif choice == "pt" or choice == "portugues" or choice == "portugu\195\170s" then
@@ -3904,9 +3755,7 @@ SlashCmdList.AGGROMETER = function(input)
             return
         end
         ApplyLanguage()
-        if configFrame and configFrame:IsShown() then
-            configFrame:Refresh()
-        end
+        RefreshConfigIfShown()
         RefreshAllPlates()
         Print("language: " .. (db.language == "pt" and "Portugu\195\170s" or "English"))
     else
@@ -3919,6 +3768,7 @@ end
 -------------------------------------------------------------------------------
 
 local eventFrame = CreateFrame("Frame")
+local spellRescanPending = false
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -3952,6 +3802,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         AggroMeterDB.fontPath = SanitizeMediaPath(AggroMeterDB.fontPath)
         db = AggroMeterDB
         ApplyLanguage()
+        eventFrame:UnregisterEvent("ADDON_LOADED")
         return
     end
 
@@ -3977,8 +3828,21 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         local unit = ...
         OnPlateRemoved(unit)
     elseif event == "SPELLS_CHANGED" then
-        LoadSpellRangeChecks()
-        RefreshAllPlates()
+        -- SPELLS_CHANGED fires in bursts (login, talents, form changes):
+        -- rescan the spellbook once per burst.
+        if C_Timer and C_Timer.After then
+            if not spellRescanPending then
+                spellRescanPending = true
+                C_Timer.After(0.2, function()
+                    spellRescanPending = false
+                    LoadSpellRangeChecks()
+                    RefreshAllPlates()
+                end)
+            end
+        else
+            LoadSpellRangeChecks()
+            RefreshAllPlates()
+        end
     elseif event == "PLAYER_TARGET_CHANGED" then
         ClearItemRangeBackoff("target")
     elseif event == "GET_ITEM_INFO_RECEIVED" then
@@ -4000,12 +3864,11 @@ eventFrame:SetScript("OnUpdate", function(_, delta)
     elapsed = elapsed + delta
     local interval = 1 / Clamp(db.updateRate or 25, 5, 60)
     if elapsed < interval then return end
-    local stepDelta = elapsed
     elapsed = 0
 
     for unit, row in pairs(activeRows) do
         if UnitExists(unit) then
-            UpdateRow(row, unit, stepDelta)
+            UpdateRow(row, unit)
             UpdateEngagementState(unit, row)
         else
             OnPlateRemoved(unit)
