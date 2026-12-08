@@ -22,7 +22,7 @@
 <p align="center">
   <img src="docs/screenshots/demo.gif" alt="Top-down demo: the player walks toward a mob, the bar goes from green to amber to red, then AGGRO!" width="800">
   <br>
-  <sub>Recorded from the <a href="https://mynoush.github.io/AggroMeter/">interactive demo</a>, which uses the addon's own radius and colour rules. Try it with your own level difference, stealth, and units.</sub>
+  <sub>Recorded from the <a href="https://mynoush.github.io/AggroMeter/">interactive demo</a>, which uses the addon's radius and colour rules with typical range steps. Try it with your own level difference, stealth, and units.</sub>
 </p>
 
 ---
