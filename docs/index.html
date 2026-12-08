@@ -59,7 +59,7 @@ nav .links a{text-decoration:none;opacity:.85}nav .links a:hover{opacity:1;text-
 .fig{position:relative;height:clamp(320px,42vw,440px);touch-action:pan-y;cursor:ew-resize}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{paint-order:stroke;stroke:#0a0d12;stroke-width:4px;stroke-linejoin:round}
-.banner{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:800 clamp(22px,4vw,40px) Nunito,sans-serif;color:var(--danger);text-shadow:0 2px 0 #000,0 0 16px #000;white-space:nowrap;pointer-events:none;opacity:0}
+.banner{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:800 clamp(22px,4vw,40px) Nunito,sans-serif;color:var(--danger);text-shadow:0 2px 0 #000,0 0 16px #000;white-space:nowrap;pointer-events:none;opacity:0}
 .banner.on{opacity:1;animation:flash .5s ease-out 3}
 @keyframes flash{0%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}
 .controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto auto;gap:14px 26px;align-items:end;padding:16px 20px 20px;background:var(--panel);max-width:1240px;margin:0 auto;border:1px solid #c9a24a66;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
@@ -116,7 +116,7 @@ footer{background:var(--field);border-top:1px solid #c9a24a55;color:var(--soft);
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 @media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){.shots{grid-template-columns:minmax(0,1fr)}.top,.states,.install{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.banner{top:auto;bottom:12px}.feats{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:8px}.controls{grid-template-columns:minmax(0,1fr)}nav .links a.hide-s{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}td:first-child code{white-space:normal}}
+@media(max-width:600px){.feats{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:8px}.controls{grid-template-columns:minmax(0,1fr)}nav .links a.hide-s{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}td:first-child code{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.banner.on{animation:none}}
 </style>
 </head>
