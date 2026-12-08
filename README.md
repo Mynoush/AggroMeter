@@ -4,6 +4,8 @@
 
 **Nameplate Proximity & Pull-Radius Bar for World of Warcraft**
 
+🌐 **Website & interactive demo:** https://mynoush.github.io/AggroMeter/
+
 **AggroMeter** attaches a sleek, customizable safety-margin bar to hostile enemy nameplates with zero per-frame table allocations. Instead of guessing how close you can walk before pulling a mob—or accidentally body-pulling extra packs in Hardcore, caves, or crowded quest hubs—AggroMeter turns invisible aggro radii into clear visual distance feedback in real time.
 
 ---
