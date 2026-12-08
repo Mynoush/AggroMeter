@@ -114,7 +114,7 @@ Three tabs: **Appearance**, **Alerts & Text**, **Visibility**, with hover toolti
 > [!IMPORTANT]
 > **Enemy Nameplates** must be enabled in game (default key: `V`).
 
-Settings from the older AggroWarning addon are imported automatically the first time AggroMeter loads.
+Upgrading from the older AggroWarning addon? Keep it enabled for AggroMeter's first load and your settings are imported automatically; you can remove it afterwards.
 
 ---
 
