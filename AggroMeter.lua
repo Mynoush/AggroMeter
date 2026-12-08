@@ -2011,7 +2011,9 @@ local function TargetPlateSnapshot()
     local row = plateRows[plate]
     if not row or not row.unit or activeRows[row.unit] ~= row then return nil end
     local snap = row.lastSnapshot
-    if snap and snap.valid then return snap end
+    -- An unknown-distance snapshot (e.g. the plate token is in item-range
+    -- backoff) is a cache miss: let the caller measure the target directly.
+    if snap and snap.valid and snap.haveDistance then return snap end
     return nil
 end
 
