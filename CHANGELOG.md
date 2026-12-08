@@ -7,6 +7,7 @@ All notable changes to **AggroMeter** will be documented in this file.
 ## [Unreleased]
 
 ### Fixes
+- **AggroWarning import:** The `.toc` now lists AggroWarning as an optional dependency, so it loads first and its settings are actually imported on AggroMeter's first load.
 - **Stale danger background:** Bars whose distance becomes unreadable now reset to the neutral background instead of keeping a previous red danger/aggro state.
 - **Recycled nameplates:** A nameplate reused for a new mob no longer inherits the previous mob's `AGGRO!` flash or bar animation.
 - **Test Stealth Cue:** The `Test Stealth Cue (!)` button and `/am test stealth` now stay visible for the full preview instead of being hidden on the next update when the player is not stealthed.
