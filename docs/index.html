@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AggroMeter - Nameplate Proximity &amp; Pull Bar</title>
+<meta name="description" content="AggroMeter is a free, open-source World of Warcraft addon that shows a proximity and pull-radius bar on hostile nameplates.">
+<meta property="og:title" content="AggroMeter">
+<meta property="og:description" content="Nameplate proximity and pull-radius bar for World of Warcraft.">
+<meta property="og:image" content="https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/hero_banner.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: the addon's home page, in the brand it already uses on CurseForge
+   IDEA a zone map at night seen from above: walk toward a mob and the addon reacts, exactly as in game
+   PICTURE dark stone map with the icon's glowing green / amber / red rings, a draggable player, the mob's nameplate with the live bar
+   COLOUR the brand's slate #10141b and panels #171d26, gold #f0b43c lines and accents, addon state colours for the bar
+   TYPE Nunito 800-900 (the banner's rounded lettering) + Nunito
+   LAYOUT icon and title across the top, map full width beneath, controls under it; then in-game shots, bar states, features, commands, install */
+:root{color-scheme:dark;--bg:#10141b;--ink:#e8ecf2;--soft:#9ba7b6;--line:#2a3340;--panel:#171d26;--field:#0c1016;--field2:#141a22;--on:#eef2f7;--gold:#f0b43c;--safe:#26cc40;--caution:#ffb81a;--danger:#e62e1f;--you:#5ad1e6}
+:root[data-theme]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:Nunito,system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,46px);font-weight:700;max-width:22ch}
+h3{font-size:24px;font-weight:700}
+p{margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:6px;font:600 16px Nunito,sans-serif;text-decoration:none;border:2px solid currentColor;background:none;color:inherit;cursor:pointer}
+.btn.solid{background:var(--gold);border-color:var(--gold);color:#1b1404}
+.btn{border-color:#f0b43c88}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--caution);outline-offset:2px}
+/* hero */
+.hero{background:radial-gradient(60% 70% at 8% 30%,#f0b43c1f,transparent 70%),radial-gradient(50% 60% at 95% 85%,#e62e1f24,transparent 70%),var(--field);color:var(--on);padding-top:18px}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;max-width:1240px;margin:0 auto 34px}
+.brand{display:flex;align-items:center;gap:10px;font:900 22px Nunito,sans-serif;text-decoration:none}
+.brand img{width:34px;height:34px;border-radius:6px}
+.name span,.brand span{color:var(--gold)}
+.logo{display:flex;align-items:center;gap:clamp(14px,2.5vw,28px)}
+.logo img{width:clamp(76px,10vw,128px);height:auto;border-radius:14px;border:2px solid #c9a24a;box-shadow:0 0 40px #f0b43c33}
+.badge{display:inline-block;margin-top:10px;border:1.5px solid var(--gold);color:var(--gold);border-radius:8px;padding:2px 10px;font:800 14px Nunito}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-left:auto;align-items:center}
+nav .links a{text-decoration:none;opacity:.85}nav .links a:hover{opacity:1;text-decoration:underline}
+.lang{display:inline-flex;border:1px solid #ffffff55;border-radius:6px;overflow:hidden}
+.lang button{background:none;border:0;color:inherit;font:600 14px Nunito;min-height:36px;padding:0 10px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#ffffff22}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:end;max-width:1240px;margin:0 auto 26px}
+.name{font-size:clamp(40px,5.2vw,72px);font-weight:900;letter-spacing:-.025em;line-height:.95}
+.lede{font-size:19px;max-width:44ch;color:#cfd6df}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.meta{font-size:14px;color:var(--soft);margin-top:10px}
+.map{max-width:1240px;margin:0 auto;border-radius:12px 12px 0 0;overflow:hidden;background:var(--field2);border:1px solid #c9a24a66;border-bottom:0}
+.fig{position:relative;height:clamp(320px,42vw,440px);touch-action:pan-y;cursor:ew-resize}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:#0a0d12;stroke-width:4px;stroke-linejoin:round}
+.banner{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font:800 clamp(22px,4vw,40px) Nunito,sans-serif;color:var(--danger);text-shadow:0 2px 0 #000,0 0 16px #000;white-space:nowrap;pointer-events:none;opacity:0}
+.banner.on{opacity:1;animation:flash .5s ease-out 3}
+@keyframes flash{0%{transform:translateX(-50%) scale(1.25)}100%{transform:translateX(-50%) scale(1)}}
+.controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) auto auto;gap:14px 26px;align-items:end;padding:16px 20px 20px;background:var(--panel);max-width:1240px;margin:0 auto;border:1px solid #c9a24a66;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.controls label{display:block;font-size:14px;color:var(--soft)}
+.controls output{font:700 18px Nunito;color:var(--on);margin-left:6px;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--caution);background:none;margin:0}
+.seg{display:inline-flex;border:1px solid #ffffff44;border-radius:6px;overflow:hidden;margin-top:4px}
+.seg button{min-height:40px;min-width:48px;border:0;background:none;color:var(--on);font:600 15px Nunito;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--caution);color:#1d1600}
+.check{display:flex!important;align-items:center;gap:8px;min-height:44px;cursor:pointer;color:var(--on)!important;font-size:16px!important}
+.check input{width:20px;height:20px;accent-color:var(--danger)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.note{max-width:1240px;margin:0 auto;padding:10px 4px 0;font-size:14px;color:var(--soft)}
+/* states */
+.states{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px 56px;align-items:start}
+.states>div>p{color:var(--soft);margin-top:14px;max-width:52ch}
+.rows{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:center}
+.plate{background:#07090c;border-radius:3px;padding:5px;box-shadow:inset 0 0 0 1px #000}
+.plate i{display:block;height:6px;background:#c8261b;margin-bottom:3px}
+.plate b{position:relative;display:block;height:16px;background:#2a2f2a}
+.plate b span{position:absolute;inset:0 auto 0 0}
+.plate b em::before,.plate b em::after{content:"";position:absolute;top:3px;width:10px;height:10px;border-radius:50%;background:#6d0d08;box-shadow:inset 0 0 0 2px #2a0503;display:var(--dots,none)}.plate b em::before{left:4px}.plate b em::after{right:4px}
+.plate b em{position:absolute;inset:0;display:grid;place-items:center;font:700 13px Nunito;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.row h3{font-size:22px}.row p{color:var(--soft);font-size:15px}
+/* in game */
+.shots{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:24px;margin-top:26px;align-items:start}
+.shots figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.shots img{display:block;width:100%;height:auto;border-radius:8px}
+.shots figcaption{font-size:14px;color:var(--soft);padding:10px 4px 2px}
+.accur{margin-top:18px;border-left:3px solid var(--gold);padding:4px 0 4px 14px;color:var(--soft);font-size:15px;max-width:60ch}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;margin-top:30px}
+.feats section{border-top:2px solid var(--gold);padding-top:14px}
+.feats ul{margin:10px 0 0;padding-left:18px;color:var(--soft);font-size:15px}
+.feats li{margin-bottom:6px}
+.icon{width:40px;height:40px;display:block;margin-bottom:10px}
+/* commands */
+.cmdband{background:var(--panel);border-block:1px solid var(--line)}
+.cmdhead{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.scroll{overflow-x:auto;margin-top:24px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft)}
+code{font:600 15px/1.4 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+td:first-child code{white-space:nowrap}
+.btn.small{min-height:40px;font-size:15px}
+/* install */
+.install{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:28px 56px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:18px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+ol.steps li::before{content:counter(s);font:900 32px/1 Nunito;color:var(--gold)}
+ol.steps p{color:var(--soft)}
+footer{background:var(--field);border-top:1px solid #c9a24a55;color:var(--soft);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+@media(max-width:900px){.feats{grid-template-columns:repeat(2,minmax(0,1fr))}.controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.shots{grid-template-columns:minmax(0,1fr)}.top,.states,.install{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.feats{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr);gap:8px}.controls{grid-template-columns:minmax(0,1fr)}nav .links a.hide-s{display:none}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}td:first-child code{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.banner.on{animation:none}}
+</style>
+</head>
+<body>
+<header class="hero band" style="padding-bottom:0">
+  <nav aria-label="Main">
+    <a class="brand" href="#top" id="top">
+      <img src="icon.png" alt="">
+      <span style="color:inherit">Aggro</span><span style="margin-left:-10px">Meter</span>
+    </a>
+    <div class="links">
+      <a class="hide-s" href="#bar" data-t="nBar">Reading the bar</a>
+      <a class="hide-s" href="#features" data-t="nFeat">Features</a>
+      <a href="#commands" data-t="nCmd">Commands</a>
+      <a href="#install" data-t="nInst">Install</a>
+      <span class="lang" role="group" aria-label="Language"><button type="button" id="l-en" aria-pressed="true">EN</button><button type="button" id="l-pt" aria-pressed="false">PT</button></span>
+    </div>
+  </nav>
+  <div class="top">
+    <div>
+      <div class="logo"><img src="icon.png" alt="AggroMeter icon"><div><h1 class="name">Aggro<span>Meter</span></h1><span class="badge">WoW Forever</span></div></div>
+    </div>
+    <div>
+      <p class="lede" data-t="lede">A nameplate proximity and pull-radius bar for World of Warcraft. It puts a bar under every hostile nameplate showing how many yards you have left before that mob pulls.</p>
+      <div class="cta">
+        <a class="btn solid" href="https://github.com/Mynoush/AggroMeter/releases/latest" data-t="dl">Download latest release</a>
+        <a class="btn" href="https://github.com/Mynoush/AggroMeter" data-t="src">Source on GitHub</a>
+      </div>
+      <p class="meta" data-t="meta">Free and open source, MIT license. For WoW Forever 1.60.1. English and Portuguese built in.</p>
+    </div>
+  </div>
+  <div class="map">
+    <div class="fig" id="fig" aria-label="Interactive demo: drag the player toward the mob" role="img">
+      <svg id="map"></svg>
+      <div class="banner" id="banner">AGGRO! - Ridge Boar</div>
+    </div>
+  </div>
+  <p id="live" class="sr" role="status" aria-live="polite"></p>
+  <div class="controls">
+    <div><label for="dist"><span data-t="cDist">Distance to the mob</span> <output id="oDist"></output></label><input id="dist" type="range" min="0" max="60" step="0.5" value="48"></div>
+    <div><label for="lvl"><span data-t="cLvl">Mob level compared to yours</span> <output id="oLvl"></output></label><input id="lvl" type="range" min="-10" max="10" step="1" value="2"></div>
+    <div><label data-t="cUnit">Units</label><div class="seg" role="group" aria-label="Units"><button type="button" id="u-yd" aria-pressed="true">yd</button><button type="button" id="u-m" aria-pressed="false">m</button></div></div>
+    <label class="check"><input type="checkbox" id="stealth"> <span data-t="cSt">Stealthed (Rogue / Druid)</span></label>
+  </div>
+  <p class="note band" style="padding-block:10px 22px" data-t="note">Drag the blue player or use the slider. The demo uses the addon's radius and colour rules with typical range steps; in game the steps depend on your items, spells and race. Here the mob pulls as soon as you cross its radius; in game AGGRO! appears when it actually engages you. The mob and map are illustrations.</p>
+</header>
+
+<main>
+<section class="band" id="ingame">
+  <div class="wrap">
+    <h2 data-t="gH">What it looks like in game</h2>
+    <div class="shots">
+      <figure><img id="shot" src="screenshots/showcase_en.png" alt="Trogg Berserk nameplate with a green margin bar, then the same nameplate showing AGGRO!"><figcaption data-t="g1">Approaching a mob, then the moment it pulls. Nameplate textures and fonts are your choice.</figcaption></figure>
+      <figure><img src="screenshots/settings_gui.jpg" alt="AggroMeter settings window, Appearance tab"><figcaption data-t="g2">The settings window, opened with /am config.</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="band" id="bar" style="padding-top:0">
+  <div class="wrap states">
+    <div>
+      <h2 data-t="bH">The bar is your safety margin, not the distance</h2>
+      <p data-t="bP1">A mob's aggro radius starts at 20 yards and grows or shrinks one yard per level of difference, between 5 and 45. AggroMeter subtracts that radius from your measured range, so the number on the bar is how far you can still walk.</p>
+      <p data-t="bP2">WoW only reports range in steps, so the bar shows a span like 4-9 yd when it can't be exact. Specific NPCs can get their own radius in AggroMeter_Overrides.lua.</p>
+      <p class="accur" data-t="acc">WoW does not expose exact positions or aggro radii, so distances are estimated from item, spell and interaction range checks. Use the bar as an awareness aid, not a guarantee.</p>
+    </div>
+    <div class="rows" id="rows"></div>
+  </div>
+</section>
+
+<section class="band" id="features" style="padding-top:0">
+  <div class="wrap">
+    <h2 data-t="fH">Everything you can change in /am config</h2>
+    <div class="feats">
+      <section>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 37 34H3Z" fill="#e62e1f"/><rect x="18" y="14" width="4" height="11" fill="#fff"/><rect x="18" y="28" width="4" height="4" fill="#fff"/></svg>
+        <h3 data-t="f1">Pull alerts</h3>
+        <ul><li data-t="f1a">Center-screen "AGGRO! - mob name" with sound</li><li data-t="f1b">5 yd / 5 m countdown banner for your target</li><li data-t="f1c">AGGRO! flash on the nameplate, optionally kept while grouped</li><li data-t="f1d">Native WoW sounds only, if you prefer</li></ul>
+      </section>
+      <section>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#1b232d"/><text x="20" y="31" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="30" fill="#e62e1f" style="stroke:none">!</text></svg>
+        <h3 data-t="f2">Stealth model</h3>
+        <ul><li data-t="f2a">Rogue stealth and Druid prowl use a reduced detection radius</li><li data-t="f2b">A crimson ! warns you just before you're seen</li><li data-t="f2c">Test it any time with the Test Stealth Cue button</li></ul>
+      </section>
+      <section>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="8" width="34" height="7" fill="#26cc40"/><rect x="3" y="17" width="24" height="7" fill="#ffb81a"/><rect x="3" y="26" width="12" height="7" fill="#e62e1f"/></svg>
+        <h3 data-t="f3">Your look</h3>
+        <ul><li data-t="f3a">41 bar textures and 23 fonts, plus anything from LibSharedMedia</li><li data-t="f3b">Width, height, scale, opacity, font size, above or below the plate</li><li data-t="f3c">Compact text, smooth motion, fill-on-danger</li><li data-t="f3d">Live preview that cycles every state</li></ul>
+      </section>
+      <section>
+        <svg class="icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 7h32L24 21v12l-8 4V21Z" fill="#5ad1e6"/></svg>
+        <h3 data-t="f4">Less clutter</h3>
+        <ul><li data-t="f4a">Show bars for your combat, your group's, or others'</li><li data-t="f4b">Focus on target dims every other mob to 55%</li><li data-t="f4c">Hide mobs that are far and safe</li><li data-t="f4d">Update rate from 5 to 60 Hz, 25 by default</li></ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="band cmdband" id="commands">
+  <div class="wrap">
+    <div class="cmdhead">
+      <h2 data-t="cH">Slash commands</h2>
+      <button class="btn small" type="button" id="copy" data-t="copy">Copy all commands</button>
+    </div>
+    <p style="color:var(--soft);margin-top:12px;max-width:60ch" data-t="cP">Type /am or /aggrometer. Toggles take on or off; leave it out to flip the current value. /am help lists everything in game.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th data-t="tC">Command</th><th data-t="tD">What it does</th></tr></thead><tbody id="cmds"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band" id="install">
+  <div class="wrap install">
+    <div><h2 data-t="iH">Install in a minute</h2><p style="color:var(--soft);margin-top:14px" data-t="iP">If the older AggroWarning addon is still enabled the first time AggroMeter loads, its settings are imported automatically.</p></div>
+    <ol class="steps">
+      <li><div><h3 data-t="i1">Download the release</h3><p data-t="i1p">Get the latest zip from the GitHub releases page.</p></div></li>
+      <li><div><h3 data-t="i2">Unzip into AddOns</h3><p><span data-t="i2p">Place the AggroMeter folder in</span> <code>World of Warcraft\&lt;client&gt;\Interface\AddOns</code></p></div></li>
+      <li><div><h3 data-t="i3">Reload and open settings</h3><p data-t="i3p">Type /reload, then /am config, or click the minimap button. Bars appear on visible hostile nameplates right away. Enemy nameplates must be on (V key).</p></div></li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span data-t="ft1">AggroMeter is open source under the MIT license.</span>
+    <a href="https://github.com/Mynoush/AggroMeter/issues" data-t="ft2">Report a bug or request a feature</a>
+    <span data-t="ft3">Not affiliated with Blizzard Entertainment.</span>
+  </div>
+</footer>
+
+<script>
+{
+const T={pt:{nBar:"Como ler a barra",nFeat:"Recursos",nCmd:"Comandos",nInst:"Instalar",lede:"Uma barra de proximidade e raio de pull nas nameplates do World of Warcraft. Ela coloca uma barra em cada nameplate inimiga mostrando quantos metros ainda faltam até o mob puxar.",dl:"Baixar última versão",src:"Código no GitHub",meta:"Gratuito e de código aberto, licença MIT. Para WoW Forever 1.60.1. Inglês e português embutidos.",cDist:"Distância até o mob",cLvl:"Nível do mob em relação ao seu",cUnit:"Unidade",cSt:"Furtivo (Ladino / Druida)",note:"Arraste o jogador azul ou use o controle. A demo usa as regras de raio e cores do addon com faixas de alcance típicas; no jogo, as faixas dependem dos seus itens, magias e raça. Aqui o mob puxa assim que você cruza o raio; no jogo, o AGGRO! aparece quando ele realmente te ataca. O mob e o mapa são ilustrações.",bH:"A barra é a sua margem de segurança, não a distância",bP1:"O raio de aggro de um mob começa em 20 jardas e muda uma jarda por nível de diferença, entre 5 e 45. O AggroMeter desconta esse raio do alcance medido, então o número na barra é o quanto você ainda pode andar.",bP2:"O WoW só informa alcance em faixas, então a barra mostra um intervalo como 4-9 quando não dá para ser exato. NPCs específicos podem ter raio próprio em AggroMeter_Overrides.lua.",fH:"Tudo que você ajusta em /am config",f1:"Alertas de pull",f1a:"\"AGGRO! - nome do mob\" no centro da tela, com som",f1b:"Contagem de 5 m / 5 yd para o seu alvo",f1c:"AGGRO! piscando na nameplate, opcionalmente mantido em grupo",f1d:"Só sons nativos do WoW, se preferir",f2:"Modo furtivo",f2a:"Furtividade de Ladino e Espreitar de Druida usam raio de detecção reduzido",f2b:"Um ! vermelho avisa logo antes de você ser visto",f2c:"Teste quando quiser com o botão Testar Alerta Stealth",f3:"Seu visual",f3a:"41 texturas de barra e 23 fontes, mais tudo do LibSharedMedia",f3b:"Largura, altura, escala, opacidade, fonte, acima ou abaixo da placa",f3c:"Texto compacto, movimento suave, preencher no perigo",f3d:"Prévia ao vivo que alterna todos os estados",f4:"Menos poluição",f4a:"Barras para o seu combate, do grupo ou de outros",f4b:"Foco no alvo escurece os outros mobs para 55%",f4c:"Oculta mobs longe e seguros",f4d:"Atualização de 5 a 60 Hz, 25 por padrão",cH:"Comandos de barra",copy:"Copiar todos os comandos",cP:"Digite /am ou /aggrometer. Opções aceitam on ou off; sem isso, invertem o valor atual. /am help lista tudo no jogo.",tC:"Comando",tD:"O que faz",iH:"Instale em um minuto",iP:"Se o antigo addon AggroWarning ainda estiver ativo na primeira vez que o AggroMeter carregar, as configurações dele são importadas automaticamente.",i1:"Baixe a versão",i1p:"Pegue o zip mais recente na página de releases do GitHub.",i2:"Descompacte em AddOns",i2p:"Coloque a pasta AggroMeter em",i3:"Recarregue e abra as opções",i3p:"Digite /reload e depois /am config, ou clique no botão do minimapa. As barras aparecem nas nameplates inimigas visíveis na hora. As nameplates inimigas precisam estar ligadas (tecla V).",ft1:"AggroMeter é código aberto sob a licença MIT.",ft2:"Relatar um bug ou pedir um recurso",ft3:"Sem afiliação com a Blizzard Entertainment.",gH:"Como fica no jogo",g1:"Chegando perto de um mob e o momento do pull. Texturas e fontes você escolhe.",g2:"A janela de configurações, aberta com /am config.",acc:"O WoW não expõe posições nem raios de aggro exatos, então as distâncias são estimadas por checagens de alcance de itens, magias e interação. Use a barra como apoio, não como garantia."}};
+const EN={};document.querySelectorAll('[data-t]').forEach(e=>EN[e.dataset.t]=e.textContent);
+const SHOT_EN=document.getElementById('shot').getAttribute('src'),SHOT_PT='screenshots/showcase_pt.png';
+const CMDS=[["/am config","Open the settings window","Abre a janela de configurações"],["/am on | off","Turn the addon on or off","Liga ou desliga o addon"],["/am test [stealth]","Preview the pull alert or the stealth cue","Testa o alerta de pull ou o aviso de stealth"],["/am alerts all | icon | off","Choose how alerts are shown","Escolhe como os alertas aparecem"],["/am unit meters | yards","Switch units","Troca a unidade"],["/am lang en | pt","Switch language","Troca o idioma"],["/am pos below | above","Put the bar below or above the nameplate","Barra abaixo ou acima da nameplate"],["/am alpha 0.25-1.00","Bar opacity","Opacidade da barra"],["/am scale 0.75-1.50","Bar scale","Escala da barra"],["/am width 80-220","Bar width in pixels","Largura da barra em pixels"],["/am height 4-20","Bar height in pixels","Altura da barra em pixels"],["/am offsety -50 to 50","Nudge the bar up or down","Ajusta a barra para cima ou para baixo"],["/am fontsize 6-24","Text size","Tamanho do texto"],["/am font friz | arial | morpheus | skurri | 2002 | 2002b | friends | nimrod | <path>","Bar font, by name or file path","Fonte da barra, por nome ou caminho do arquivo"],["/am rate 5-60","Updates per second","Atualizações por segundo"],["/am text | status | compact","Show the number, the SAFE/CAUTION prefix, or the margin only","Mostra o número, o prefixo SAFE/CAUTION, ou só a margem"],["/am warning | sound | nativesound","5 yd / 5 m target countdown banner, alert sound, WoW native sounds only","Contagem de 5 m / 5 yd do alvo, som de alerta, só sons nativos"],["/am stealthnotice | pullalert","Stealth ! cue and the center-screen AGGRO! pull banner","Aviso ! de stealth e o alerta AGGRO! no centro da tela"],["/am invert | smooth | dim | hidefar","Fill on danger, smooth motion, focus on target, hide far safe mobs","Preencher no perigo, movimento suave, foco no alvo, ocultar mobs longe"],["/am hideself | hidegroup | hideother | keepaggro","Combat filters and keeping AGGRO! while grouped","Filtros de combate e manter AGGRO! em grupo"],["/am debug | reload | help","Diagnostics, rescan nameplates, list commands","Diagnóstico, reescanear nameplates, listar comandos"]];
+const SAFE=[.15,.80,.25],CAU=[1,.72,.10],DAN=[.90,.18,.12];
+const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),rgb=c=>`rgb(${c.map(v=>Math.round(v*255)).join(',')})`;
+const STEPS=[0,5,8,10,15,20,25,28,30,33,35,38,40,45,50,60,80];
+const $=id=>document.getElementById(id);
+let lang='en',unit='yd',d=48,lvl=2,stealth=false,pulled=false;
+function radius(){return stealth?Math.min(45,Math.max(0,5+lvl)):Math.min(45,Math.max(5,20+lvl))}
+function cv(v){return unit==='m'?v*.9144:v}
+function fmt(v){return Math.round(cv(v))}
+function measure(){
+  const r=radius();let a=0,b=80;
+  for(let i=1;i<STEPS.length;i++){if(d<=STEPS[i]){a=STEPS[i-1];b=STEPS[i];break}}
+  if(d===0){a=0;b=5}
+  const lo=a-r,hi=b-r,u=unit==='m'?'M':'yd';let value,text;
+  if(hi<=0){value=0;text='0 '+u}
+  else if(lo<=0){value=Math.max(0,hi/2);text='0-'+fmt(hi)+' '+u}
+  else{value=(lo+hi)/2;const l=fmt(lo),h=Math.max(l,fmt(hi));text=l===h?l+' '+u:l+'-'+h+' '+u}
+  let state=hi<=0||lo<=0?'DANGER':value<=8?'CAUTION':'SAFE';
+  let col;if(hi<=0)col=DAN;else if(lo<=0)col=lerp(DAN,CAU,.35);else{const v=Math.min(20,Math.max(0,value));col=v<=5?lerp(DAN,CAU,v/5):v<=15?lerp(CAU,SAFE,(v-5)/10):SAFE}
+  const fill=Math.max(0,Math.min(1,value/20));
+  return{r,state,col:rgb(col),fill,text:hi<=0?'DANGER':text+'  '+(lang==='pt'?'Dist.':'Range')+' '+fmt(r)+' '+u,lo};
+}
+const fig=$('fig'),svg=$('map');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let geo={};
+function draw(){
+  const W=fig.clientWidth,H=fig.clientHeight,m=measure();
+  const mobX=W*(W<520?0.8:0.76),mobY=H*0.6,left=W<520?24:44,ppy=(mobX-left)/60;
+  geo={mobX,left,ppy};
+  const px=mobX-d*ppy,py=mobY;
+  seed=7;let tufts='';for(let i=0;i<Math.round(W*H/2600);i++){const x=rnd()*W,y=rnd()*H,s=.6+rnd()*.9;tufts+=`<use href="#tuft" transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" opacity="${(.35+rnd()*.5).toFixed(2)}"/>`}
+  let trees='';seed=11;for(let i=0;i<9;i++){const x=rnd()*W,top=i%2===0,y=top?rnd()*30-10:H-rnd()*30+10,r=26+rnd()*26;if(Math.abs(x-mobX)<70&&!top)continue;trees+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><ellipse cx="8" cy="10" rx="${r}" ry="${r*.8}" fill="#05070a" opacity=".55"/><circle r="${r}" fill="#1b232d"/><circle cx="${-r*.25}" cy="${-r*.25}" r="${r*.62}" fill="#242e3a"/><circle cx="${-r*.38}" cy="${-r*.38}" r="${r*.25}" fill="#313d4b"/></g>`}
+  const rings=[[m.r,'var(--danger)',.16,''],[m.r+5,'var(--caution)',0,'10 5'],[m.r+15,'var(--safe)',0,'']].map(([rr,c,fo,da])=>rr>0?`<circle cx="${mobX}" cy="${mobY}" r="${rr*ppy}" fill="none" stroke="${c}" stroke-width="9" stroke-opacity=".18"/><circle cx="${mobX}" cy="${mobY}" r="${rr*ppy}" fill="${c}" fill-opacity="${fo}" stroke="${c}" stroke-width="2.5" stroke-dasharray="${da}"/>`:'').join('');
+  const rl=m.r*ppy,u=unit==='m'?'m':'yd';
+  const pw=Math.min(190,W*.46),plX=Math.min(W-pw/2-8,mobX),plY=Math.max(20,mobY-rl-74);
+  const barCol=pulled?'#ff1a0d':m.col,barTxt=pulled?'AGGRO!':m.text,barFill=pulled?1:m.fill;
+  svg.innerHTML=`<defs><path id="tuft" d="M0 0q-2-7-5-9M0 0q0-8 1-11M0 0q2-6 6-8" stroke="#34404e" stroke-width="1.6" fill="none" stroke-linecap="round"/><radialGradient id="glow"><stop offset="0" stop-color="#26303d"/><stop offset="1" stop-color="#12171f"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" fill="url(#glow)"/>
+  <path d="M-20 ${mobY+40} C ${W*.3} ${mobY+10}, ${W*.55} ${mobY+70}, ${W+20} ${mobY+30} L ${W+20} ${mobY+74} C ${W*.55} ${mobY+112}, ${W*.3} ${mobY+52}, -20 ${mobY+84}Z" fill="#3b3328" opacity=".6"/>
+  ${tufts}${trees}${rings}
+  <text x="${Math.max(8,mobX-rl+8)}" y="${mobY-28}" text-anchor="start" fill="#ffd9d4" font-family="Nunito" font-weight="600" font-size="14">${fmt(m.r)} ${u} ${lang==='pt'?'raio de aggro':'aggro radius'}</text>
+  <line x1="${px}" y1="${py+34}" x2="${mobX}" y2="${py+34}" stroke="#f1f5e8" stroke-opacity=".6" stroke-dasharray="3 4"/>
+  <text x="${(px+mobX)/2}" y="${py+52}" text-anchor="middle" fill="#f1f5e8" font-family="Nunito" font-size="14">${fmt(d)} ${u}</text>
+  <g transform="translate(${mobX} ${mobY})"><ellipse cx="6" cy="8" rx="30" ry="20" fill="#000" opacity=".3"/><ellipse rx="30" ry="21" fill="#5a3b2a"/><ellipse cx="-4" cy="-5" rx="24" ry="13" fill="#7a5238"/><circle cx="-26" cy="0" r="13" fill="#6a4532"/><path d="M-34 -6q-10 -4 -12 -12M-34 6q-10 4 -12 12" stroke="#efe6cf" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-20 -12l-6 -9 9 4ZM-20 12l-6 9 9-4Z" fill="#4a2f22"/><path d="M-6 -20q14 -6 26 0" stroke="#3a2418" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+  <g transform="translate(${px} ${py})" id="you" style="cursor:grab"><ellipse cx="4" cy="6" rx="16" ry="12" fill="#000" opacity=".3"/><circle r="15" fill="#1d6f80"/><circle r="15" fill="none" stroke="#5ad1e6" stroke-width="3"/><path d="M6 -8 L20 0 L6 8Z" fill="#5ad1e6"/><circle cx="-4" cy="-4" r="5" fill="#8fe6f3"/>
+  ${stealth&&m.state==='DANGER'&&!pulled?`<text y="-24" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="40" fill="#e62e1f">!</text>`:''}
+  <text y="32" text-anchor="middle" fill="#f1f5e8" font-family="Nunito" font-weight="600" font-size="14">${lang==='pt'?'Você':'You'}</text></g>
+  <g transform="translate(${plX-pw/2} ${plY})"><text x="${pw/2}" y="-6" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="16">Ridge Boar</text>
+  <rect x="-3" y="-1" width="${pw+6}" height="34" rx="3" fill="#0d120e"/><rect width="${pw}" height="9" fill="#d0140c"/>
+  <rect y="13" width="${pw}" height="18" fill="#2a2f2a"/><rect y="13" width="${pw*barFill}" height="18" fill="${barCol}"/>
+  ${pulled?`<circle cx="9" cy="22" r="5" fill="#6d0d08" stroke="#2a0503" stroke-width="2"/><circle cx="${pw-9}" cy="22" r="5" fill="#6d0d08" stroke="#2a0503" stroke-width="2"/>`:''}<text x="${pw/2}" y="27" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="13" style="stroke:#000;stroke-width:3px">${barTxt}</text></g>`;
+  $('oDist').textContent=fmt(d)+' '+u;{const st=pulled?'AGGRO!':m.state+', '+barTxt;if($('live').textContent!==st)$('live').textContent=st;}$('oLvl').textContent=(lvl>0?'+':'')+lvl+' → '+fmt(m.r)+' '+u;
+}
+function update(){
+  const r=radius();
+  if(!pulled&&d<=r){pulled=true;const b=$('banner');b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+  else if(pulled&&d>r+3){pulled=false;$('banner').classList.remove('on')}
+  draw();
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+$('dist').addEventListener('input',e=>{if(e.isTrusted)intro=false;d=+e.target.value;update()});
+$('lvl').addEventListener('input',e=>{lvl=+e.target.value;update()});
+$('stealth').addEventListener('change',e=>{stealth=e.target.checked;update()});
+function setUnit(u){unit=u;$('u-yd').setAttribute('aria-pressed',u==='yd');$('u-m').setAttribute('aria-pressed',u==='m');draw();rows()}
+$('u-yd').onclick=()=>setUnit('yd');$('u-m').onclick=()=>setUnit('m');
+let drag=false,intro=true;
+function fromX(cx){const r=fig.getBoundingClientRect();d=Math.round(Math.min(60,Math.max(0,(geo.mobX-(cx-r.left))/geo.ppy))*2)/2;$('dist').value=d;update()}
+fig.addEventListener('pointerdown',e=>{drag=true;intro=false;fig.setPointerCapture(e.pointerId);fromX(e.clientX)});
+fig.addEventListener('pointermove',e=>{if(drag)fromX(e.clientX)});
+fig.addEventListener('pointerup',()=>drag=false);fig.addEventListener('pointercancel',()=>drag=false);
+function rows(){
+  const u=unit==='m'?'M':'yd',f=v=>Math.round(unit==='m'?v*.9144:v);
+  const rg='  '+(lang==='pt'?'Dist. ':'Range ')+f(22)+' '+u;const R=[[f(16)+'-'+f(21)+' '+u+rg,rgb(SAFE),.95,'Safe','Seguro','15 or more to spare, out of a 22 radius.','Sobram 15 ou mais, num raio de 22.'],[f(5)+'-'+f(8)+' '+u+rg,rgb(lerp(CAU,SAFE,.15)),.35,'Caution','Atenção','Under 8 left. The bar turns amber as you close in.','Menos de 8. A barra fica âmbar conforme você se aproxima.'],['DANGER',rgb(DAN),0,'Danger','Perigo','You are at or inside the estimated radius. The text switches to DANGER.','Você está no raio estimado ou dentro dele. O texto vira DANGER.'],['AGGRO!','#ff1a0d',1,'AGGRO!','AGGRO!','The mob is coming. Center alert and sound fire once.','O mob está vindo. Alerta central e som tocam uma vez.']];
+  $('rows').innerHTML=R.map(x=>`<div class="row"><div class="plate" style="${x[0]==='AGGRO!'?'--dots:block':''}"><i></i><b><span style="width:${x[2]*100}%;background:${x[1]}"></span><em>${x[0]}</em></b></div><div><h3>${lang==='pt'?x[4]:x[3]}</h3><p>${lang==='pt'?x[6]:x[5]}</p></div></div>`).join('');
+}
+const esc=t=>t.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function cmds(){$('cmds').innerHTML=CMDS.map(c=>`<tr><td><code>${esc(c[0])}</code></td><td>${esc(lang==='pt'?c[2]:c[1])}</td></tr>`).join('')}
+function setLang(l){lang=l;document.documentElement.lang=l==='pt'?'pt-BR':'en';$('l-en').setAttribute('aria-pressed',l==='en');$('l-pt').setAttribute('aria-pressed',l==='pt');
+  document.querySelectorAll('[data-t]').forEach(e=>{const k=e.dataset.t;e.textContent=l==='pt'&&T.pt[k]?T.pt[k]:EN[k]});
+  if(l==='pt'&&unit==='yd')setUnit('m');else if(l==='en'&&unit==='m')setUnit('yd');
+  $('shot').src=l==='pt'?SHOT_PT:SHOT_EN;rows();cmds();draw();try{localStorage.setItem('am-lang',l)}catch(e){}}
+$('l-en').onclick=()=>setLang('en');$('l-pt').onclick=()=>setLang('pt');
+$('copy').addEventListener('click',async e=>{const b=e.currentTarget,txt=CMDS.map(c=>c[0]+'  -  '+(lang==='pt'?c[2]:c[1])).join('\n');try{await navigator.clipboard.writeText(txt);b.textContent=lang==='pt'?'Comandos copiados':'Commands copied'}catch(_){b.textContent=lang==='pt'?'Não foi possível copiar':'Copy was blocked'}setTimeout(()=>b.textContent=lang==='pt'?T.pt.copy:EN.copy,2000)});
+let saved=null;try{saved=localStorage.getItem('am-lang')}catch(e){}
+rows();cmds();if(saved==='pt')setLang('pt');
+update();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let t0=null;const from=48,to=31;const step=ts=>{if(!intro)return;t0??=ts;const k=Math.min(1,(ts-t0)/1800),e=1-(1-k)**3;d=Math.round((from+(to-from)*e)*2)/2;$('dist').value=d;update();if(k<1)requestAnimationFrame(step)};setTimeout(()=>requestAnimationFrame(step),500)}
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 ## Author: Mynou
 ## Version: 1.1.0
 ## SavedVariables: AggroMeterDB
+## OptionalDeps: AggroWarning
 ## Category: Combat
 ## Category-ptBR: Combate
 ## X-Curse-Project-ID: 1816609
