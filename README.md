@@ -86,7 +86,7 @@ Four tabs: **General**, **Bar**, **Alerts**, **Visibility**, with a master switc
 <td valign="top">
 
 ### Your look
-- **Live preview** above the tabs, always visible: each change is outlined in gold with a badge showing the new value; click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
+- **Live preview** above the tabs, always visible: each change shows a small badge with the setting and its new value; click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
 - **41+ bar textures** and **23+ fonts**, with `LibSharedMedia-3.0` import, grid pickers and `<` / `>` cyclers
 - **Outline**, **Bold**, **Shadow** and **Mono** text flags
 - Width, height, scale, Y offset, font size, **25–100% opacity**, **above or below** the nameplate

@@ -4,12 +4,12 @@ All notable changes to **AggroMeter** will be documented in this file.
 
 ---
 
-## [Unreleased]
+## [1.2.0] - Settings Redesign & Spanish/French
 
 ### Settings window redesign
 - **New layout:** four tabs by intent (**General**, **Bar**, **Alerts**, **Visibility**) instead of three mixed ones. Bar behavior options moved out of the typography card, minimap/floating buttons moved to General, and the update rate moved to an Advanced section.
 - **Master switch in the header:** enable/disable now sits next to the title on every tab; when off, the window dims and the preview says so.
-- **Bigger, fixed live preview:** the preview is always visible above the tabs, drawn 1.35x larger. Changing any setting outlines the bar in gold and shows a badge with the setting and its new value.
+- **Bigger, fixed live preview:** the preview is always visible above the tabs, drawn 1.35x larger. Changing any setting shows a small badge with the setting and its new value.
 - **Clear choices:** unit, language, bar position, text outline and update speed are now segmented controls (the active option is highlighted) instead of buttons that mixed the current state and the action in one label.
 - **Text outline** is one None / Thin / Thick choice (replaces the overlapping Outline + Bold checkboxes); "Mono" is now "Pixel text".
 - **Dependencies are visible:** "State prefix" and "Margin only" are indented under "Show distance" and disabled while it is off; same for "Built-in WoW sounds" under "Play alert sounds".

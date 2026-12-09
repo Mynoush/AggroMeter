@@ -8,7 +8,7 @@ local function ReadAddonVersion()
             return version
         end
     end
-    return "1.1.0"
+    return "1.2.0"
 end
 
 local ADDON_VERSION = ReadAddonVersion()
@@ -2813,28 +2813,24 @@ local function CreateConfigFrame()
     badge:SetFrameLevel(previewArea:GetFrameLevel() + 20)
     badge.bg = badge:CreateTexture(nil, "BACKGROUND")
     badge.bg:SetAllPoints(badge)
-    badge.bg:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 0.95)
+    badge.bg:SetColorTexture(0.13, 0.15, 0.20, 0.95)
+    badge.accent = badge:CreateTexture(nil, "BORDER")
+    badge.accent:SetPoint("TOPLEFT", badge, "TOPLEFT", 0, 0)
+    badge.accent:SetPoint("BOTTOMLEFT", badge, "BOTTOMLEFT", 0, 0)
+    badge.accent:SetWidth(2)
+    badge.accent:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
     badge.text = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    badge.text:SetPoint("CENTER", badge, "CENTER", 0, 0)
-    badge.text:SetTextColor(0.08, 0.07, 0.03)
-    badge.text:SetShadowOffset(0, 0)
+    badge.text:SetPoint("CENTER", badge, "CENTER", 1, 0)
+    badge.text:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3])
     badge:Hide()
 
-    local highlightEdges = {}
     local badgeTimer = 0
     local BADGE_SECONDS = 1.6
-
-    local function SetHighlight(shown)
-        for _, edge in ipairs(highlightEdges) do
-            edge:SetShown(shown)
-        end
-    end
 
     badge:SetScript("OnUpdate", function(self, elapsed)
         badgeTimer = badgeTimer - elapsed
         if badgeTimer <= 0 then
             self:Hide()
-            SetHighlight(false)
         elseif badgeTimer < 0.4 then
             self:SetAlpha(badgeTimer / 0.4)
         end
@@ -2847,7 +2843,6 @@ local function CreateConfigFrame()
         badge:SetAlpha(1)
         badgeTimer = BADGE_SECONDS
         badge:Show()
-        SetHighlight(true)
     end
 
     -- Tabs (1=General, 2=Bar, 3=Alerts, 4=Visibility)
@@ -3249,22 +3244,6 @@ local function CreateConfigFrame()
         pRow.aggroCircleRight:SetSize(14, 14)
         pRow.aggroCircleRight:SetPoint("RIGHT", pRow.bar, "RIGHT", -3, 0)
 
-        -- Dashed-looking gold frame around the bar while the change badge is up.
-        local edgeSpecs = {
-            { "TOPLEFT", "TOPRIGHT", 0, 1 },
-            { "BOTTOMLEFT", "BOTTOMRIGHT", 0, -1 },
-            { "TOPLEFT", "BOTTOMLEFT", -1, 0 },
-            { "TOPRIGHT", "BOTTOMRIGHT", 1, 0 },
-        }
-        for i, spec in ipairs(edgeSpecs) do
-            local edge = pRow.textOverlay:CreateTexture(nil, "OVERLAY")
-            edge:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
-            edge:SetPoint(spec[1], pRow, spec[1], spec[3] * 2, spec[4] * 2)
-            edge:SetPoint(spec[2], pRow, spec[2], spec[3] * 2, spec[4] * 2)
-            if i <= 2 then edge:SetHeight(1) else edge:SetWidth(1) end
-            edge:Hide()
-            highlightEdges[#highlightEdges + 1] = edge
-        end
 
         local previewState = 1 -- 1=SAFE, 2=CAUTION, 3=DANGER, 4=AGGRO!
 

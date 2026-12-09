@@ -2,7 +2,7 @@
 ## Title: Aggro|cff62d8ffMeter|r
 ## Notes: Nameplate proximity & pull-radius bar with full in-game GUI, 41 bar styles, 23 fonts, smooth bars, combat & declutter filters, minimap button, and EN/PT-BR/ES/FR support.
 ## Author: Mynou
-## Version: 1.1.0
+## Version: 1.2.0
 ## SavedVariables: AggroMeterDB
 ## OptionalDeps: AggroWarning
 ## Category: Combat
