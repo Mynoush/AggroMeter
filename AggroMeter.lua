@@ -2807,9 +2807,10 @@ local function CreateConfigFrame()
     previewHint:SetPoint("TOPRIGHT", previewArea, "TOPRIGHT", -12, -7)
 
     -- Change badge: tells the player which setting just moved and its value.
+    -- It takes the hint's place in the top row so the bar keeps the full stage.
     local badge = CreateFrame("Frame", nil, previewArea)
     badge:SetHeight(16)
-    badge:SetPoint("BOTTOM", previewArea, "BOTTOM", 0, 5)
+    badge:SetPoint("TOPRIGHT", previewArea, "TOPRIGHT", -8, -4)
     badge:SetFrameLevel(previewArea:GetFrameLevel() + 20)
     badge.bg = badge:CreateTexture(nil, "BACKGROUND")
     badge.bg:SetAllPoints(badge)
@@ -2831,6 +2832,7 @@ local function CreateConfigFrame()
         badgeTimer = badgeTimer - elapsed
         if badgeTimer <= 0 then
             self:Hide()
+            previewHint:Show()
         elseif badgeTimer < 0.4 then
             self:SetAlpha(badgeTimer / 0.4)
         end
@@ -2843,6 +2845,7 @@ local function CreateConfigFrame()
         badge:SetAlpha(1)
         badgeTimer = BADGE_SECONDS
         badge:Show()
+        previewHint:Hide()
     end
 
     -- Tabs (1=General, 2=Bar, 3=Alerts, 4=Visibility)
@@ -3187,14 +3190,16 @@ local function CreateConfigFrame()
     do
         local previewBtn = CreateFrame("Button", nil, previewArea)
         previewBtn:SetPoint("TOPLEFT", previewArea, "TOPLEFT", 8, -20)
-        previewBtn:SetPoint("BOTTOMRIGHT", previewArea, "BOTTOMRIGHT", -8, 22)
+        previewBtn:SetPoint("BOTTOMRIGHT", previewArea, "BOTTOMRIGHT", -8, 4)
         if previewBtn.SetClipsChildren then
             previewBtn:SetClipsChildren(true)
         end
 
-        -- Everything in the stage is drawn 1.35x so size changes are easy to see.
+        -- Everything in the stage is drawn up to 1.35x so size changes are easy to
+        -- see; UpdatePreview shrinks it when a tall bar would not fit.
+        local PREVIEW_ZOOM = 1.35
         local stage = CreateFrame("Frame", nil, previewBtn)
-        stage:SetScale(1.35)
+        stage:SetScale(PREVIEW_ZOOM)
         stage:SetSize(300, 40)
         stage:SetPoint("CENTER", previewBtn, "CENTER", 0, 0)
 
@@ -3277,6 +3282,13 @@ local function CreateConfigFrame()
 
             pRow:SetSize(w, h + 10)
             pRow:SetScale(sc)
+
+            -- Plate (13) + margins (2 + 4) + gap + scaled bar must fit the stage.
+            local needed = 19 + math.abs(offset) + (h + 10) * sc
+            local avail = previewBtn:GetHeight()
+            if not avail or avail <= 0 then avail = PREVIEW_HEIGHT - 24 end
+            stage:SetSize(300, needed)
+            stage:SetScale(math.min(PREVIEW_ZOOM, avail / needed))
             ApplyRowFont(pRow)
 
             local useMeters = db.unitSystem == "meters"
@@ -4067,8 +4079,8 @@ local function CreateConfigFrame()
         { "barPosition", "offsetY", "fontSize", "width", "height", "scale", "barAlpha", "fontPath", "barTexture",
           "fontOutline", "fontBold", "fontShadow", "fontMonochrome", "showText", "statusText", "compactText",
           "smoothBar", "invertBar" },
-        { "warningEnabled", "pullAlertEnabled", "stealthNoticeEnabled", "soundEnabled", "useNativeSounds",
-          "aggroGraphic", "keepGroupAggro" },
+        { "alertsEnabled", "warningEnabled", "pullAlertEnabled", "stealthNoticeEnabled", "soundEnabled",
+          "useNativeSounds", "aggroGraphic", "keepGroupAggro" },
         { "hideInCombatSelf", "hideInCombatGroup", "hideInCombatOther", "fadeNonTarget", "hideFarMobs" },
     }
 
