@@ -1,0 +1,10 @@
+# FEATURE_MAP
+
+How each user flow is checked. Scripts run with `lua5.1 verification/ui_harness.lua AggroMeter.lua` (a WoW API mock; exit 0 = pass). Set `WOW_LOCALE` (enUS, ptBR, esES, frFR, deDE) to test another client language. Final sign-off is always in game.
+
+| Flow | Where the user starts | Steps (as the user does it) | Observable result | Script | Last check |
+|---|---|---|---|---|---|
+| Open settings | `/am config`, minimap or floating button | Open the window, switch tabs | Window with General / Bar / Alerts / Visibility tabs, no Lua errors | verification/ui_harness.lua | 2026-12-09 |
+| Change language | General tab, Language segment, or `/am lang <auto/en/pt/es/fr>` | Pick a language | All labels switch; unknown keys fall back to English | verification/ui_harness.lua | 2026-12-09 |
+| Meter unit label | General tab, Distance unit = m | Pick meters, then any language | Bar and labels show uppercase `M` (e.g. `14 M  Range 18 M`) in every language | verification/ui_harness.lua (UNITS lines) | 2026-12-09 |
+| Reset all | Footer "Reset all..." | Confirm the popup | Defaults restored, language back to Auto | verification/ui_harness.lua | 2026-12-09 |

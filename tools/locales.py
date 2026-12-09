@@ -289,7 +289,7 @@ STRINGS = [
      "Masque la barre des ennemis dont la marge dépasse la barre pleine ; elle apparaît à l'approche."),
 
     # ------------------------------------------------------- bar text & alerts
-    ("UNIT_M", "M", "M", "m", "m"),
+    ("UNIT_M", "M", "M", "M", "M"),
     ("UNIT_YD", "yd", "jd", "yd", "yd"),
     ("LABEL_RANGE", "Range", "Dist.", "Alcance", "Portée"),
     ("STATE_SAFE", "SAFE", "SEGURO", "SEGURO", "SÛR"),

@@ -11,3 +11,5 @@ ignore:
   - docs
   - .agents
   - tools
+  - verification
+  - FEATURE_MAP.md
