@@ -6,7 +6,7 @@
 
 ![AggroMeter demo: walking toward a Ridge Boar, the bar goes from green to amber, then AGGRO!](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/demo.gif)
 
-*Recorded from the [interactive demo](https://mynoush.github.io/AggroMeter/), which uses the addon's radius and colour rules. In game, AGGRO! appears when the mob actually engages you.*
+*Recorded from the [interactive demo](https://mynoush.github.io/AggroMeter/), which uses the addon's radius and colour rules with typical range steps. In game, the steps depend on your items, spells and race, and AGGRO! appears when the mob actually engages you.*
 
 ---
 
@@ -57,7 +57,7 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 ### Settings Window (`/am config`)
 * **General:** Distance unit (yards or meters), language (**Auto / EN / PT / ES / FR**), minimap and floating buttons, update speed.
 * **Bar:** Position above or below the nameplate, vertical offset, width, height, scale, **25%–100% opacity**, font and size, texture, outline, shadow, pixel text, state prefix, **Compact Text (margin only)**, **Smooth Bar Motion** and **Fill Bar on Danger**.
-* **Alerts:** Target countdown, pull alert, stealth `!` cue, bundled tones or **Built-in WoW sounds only**, nameplate `AGGRO!` flash and **Keep `AGGRO!` in group**, with **Test** buttons for the pull alert and the stealth cue.
+* **Alerts:** Target countdown, pull alert, stealth `!` cue, bundled tones or **Built-in WoW sounds only**, nameplate `AGGRO!` flash and **Keep `AGGRO!` in group**, with **Test** buttons for the countdown banner and the stealth cue.
 * **Visibility:** Hide bars on mobs already fighting **you**, **your party/raid** or **other players**; dim mobs that aren't your target to 55%; hide far, safe mobs.
 * **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Preview grids and `<` / `>` cyclers for fonts and statusbar textures, including additional choices registered through `LibSharedMedia-3.0`.
 * **Custom Icon & Addon Compartment:** AggroMeter artwork in the AddOns list, Addon Compartment, minimap button and a draggable quick-access button (`Left-Click`: Settings, `Right-Click`: Enable/Disable).
@@ -80,7 +80,7 @@ World of Warcraft does not expose world coordinates or exact NPC aggro radii to 
 * `/am alpha <0.25-1.00>` — Bar opacity
 * `/am compact` — Margin-only bar text
 * `/am alerts [all|icon|off]` — Visuals and sound, visuals only, or off
-* `/am test [stealth]` — Preview the pull alert or the stealth cue
+* `/am test [stealth]` — Preview the countdown banner or the stealth cue
 * `/am help` — List every command in game
 
 ---
