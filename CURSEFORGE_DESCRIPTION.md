@@ -45,9 +45,9 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 * **Zero-Allocation Polling & Reload Scan:** Scans visible nameplates immediately after login or `/reload` and updates at **5–60 Hz** without per-tick memory allocation overhead.
 
 ### Full Visual Customization & Live Preview (`/am config`)
-* **Interactive Live Preview:** Always visible above the tabs; every change is shown on a sample enemy nameplate, with a small badge naming the setting and its new value. Click the preview bar to cycle **SAFE → CAUTION → DANGER → AGGRO!**.
+* **Interactive Live Preview:** Always visible above the tabs; each control you change is shown on a sample enemy nameplate, with a small badge naming the setting and its new value. Click the preview bar to cycle **SAFE → CAUTION → DANGER → AGGRO!**.
 * **4-Tab Configuration GUI + Blizzard Options Integration:** Organized into **General**, **Bar**, **Alerts** and **Visibility** tabs with hover tooltips, a master switch in the header, **Reset tab** and **Reset all** (with confirmation), and an entry in **Esc → Options → AddOns → AggroMeter**.
-* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Interactive preview dropdown grids and `<` / `>` cyclers importing both **fonts** and **statusbar textures** from `LibSharedMedia-3.0`, plus independent **Outline**, **Bold** (`THICKOUTLINE`), **Shadow**, and **Mono** text flags.
+* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Interactive preview dropdown grids and `<` / `>` cyclers importing both **fonts** and **statusbar textures** from `LibSharedMedia-3.0`, plus a **None / Thin / Thick** outline choice and **Shadow** and **Pixel text** toggles.
 * **Position, Opacity, Compact Text & Motion Controls:** Anchor the bar **Below** or **Above** the nameplate, dial in **25%–100% Opacity**, enable **Compact Text (Margin Only)**, toggle **Smooth Bar Motion**, or enable **Fill Bar on Danger**.
 * **Custom In-Game Icon & Addon Compartment:** Displays custom AggroMeter artwork in the WoW AddOns screen, Addon Compartment dropdown, circular-masked minimap button, and draggable floating quick-access button (`Left-Click`: Settings, `Right-Click`: Enable/Disable).
 
