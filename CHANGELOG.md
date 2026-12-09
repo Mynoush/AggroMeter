@@ -17,6 +17,10 @@ All notable changes to **AggroMeter** will be documented in this file.
 - **Sliders:** mouse wheel adjusts one step, right-click restores the default; min/max labels removed.
 - **Visual identity:** slate and gold flat buttons replace the red Blizzard buttons; the title and section headers use the bundled Prototype font, with the addon icon and version in the header.
 
+### Sounds
+- **Custom alert sounds are audible again:** the bundled `margin_*.ogg` files peaked around -32 dBFS (barely audible in game); they are now about 29 dB louder, keeping the soft < mid < danger order.
+- **"Play alert sounds" off now also silences the Test buttons** and `/am test`, so a test matches what you will hear.
+
 ### Languages
 - **Spanish and French** added to menus, bar labels, alerts and tooltips.
 - **Auto language (new default):** follows the game client (ptBR/ptPT, esES/esMX, frFR, otherwise English). Existing saved choices are kept.

@@ -287,3 +287,60 @@ for _, lang in ipairs({ "en", "pt", "es", "fr" }) do
 end
 if unitFail > 0 then os.exit(1) end
 print("UNITS OK")
+
+-- Flow check: alert sounds (Alerts tab Test buttons and /am test).
+local soundCalls = {}
+PlaySoundFile = function(path, channel) soundCalls[#soundCalls + 1] = { "file", path, channel } end
+PlaySound = function(id, channel) soundCalls[#soundCalls + 1] = { "kit", id, channel } end
+local function fileExists(p)
+    local f = io.open(p, "rb")
+    if f then f:close() return true end
+    return false
+end
+local function soundCase(name, setup, action, expect)
+    soundCalls = {}
+    setup()
+    action()
+    local got = soundCalls[1]
+    local ok
+    if expect == nil then
+        ok = #soundCalls == 0
+    elseif expect[1] == "file" then
+        local local_path = got and got[1] == "file" and got[2]:gsub("^Interface\\AddOns\\AggroMeter\\", ""):gsub("\\", "/")
+        ok = #soundCalls == 1 and got[2]:find(expect[2], 1, true) ~= nil and got[3] == "Master" and fileExists(local_path)
+    else
+        ok = #soundCalls == 1 and got[1] == "kit" and got[2] == expect[2]
+    end
+    local desc = got and (got[1] .. ":" .. tostring(got[2])) or "(silence)"
+    print(string.format("SOUND %-34s %s :: %d call(s) %s", name, ok and "PASS" or "FAIL", #soundCalls, desc))
+    return ok
+end
+local function on() AggroMeterDB.alertsEnabled = true; AggroMeterDB.soundEnabled = true; AggroMeterDB.useNativeSounds = false end
+local soundFail = 0
+local cases = {
+    { "test, custom sounds", on, function() slash("test") end, { "file", "Sounds\\margin_danger.ogg" } },
+    { "test, built-in WoW sounds", function() on(); AggroMeterDB.useNativeSounds = true end, function() slash("test") end, { "kit", 8959 } },
+    { "test, sounds off", function() on(); AggroMeterDB.soundEnabled = false end, function() slash("test") end, nil },
+    { "test stealth", on, function() slash("test stealth") end, { "kit", 12867 } },
+    { "test stealth, sounds off", function() on(); AggroMeterDB.soundEnabled = false end, function() slash("test stealth") end, nil },
+    { "test with alerts muted (/am alerts off)", function() on(); AggroMeterDB.alertsEnabled = false end, function() slash("test") end, { "file", "Sounds\\margin_danger.ogg" } },
+}
+for _, c in ipairs(cases) do
+    if not soundCase(c[1], c[2], c[3], c[4]) then soundFail = soundFail + 1 end
+end
+-- Same path through the Alerts tab "Test" button(s).
+slash("lang en")
+cfg:Refresh()
+local clickedTest = 0
+for _, w in ipairs(allFrames) do
+    if w._kind == "Button" and isDescendant(w, cfg) and w._text == "Test" and w._scripts.OnClick then
+        clickedTest = clickedTest + 1
+        local expect = clickedTest == 1 and { "file", "Sounds\\margin_danger.ogg" } or { "kit", 12867 }
+        if not soundCase("Alerts tab Test button #" .. clickedTest, on, function() w._scripts.OnClick(w, "LeftButton") end, expect) then
+            soundFail = soundFail + 1
+        end
+    end
+end
+if clickedTest ~= 2 then print("SOUND Alerts tab Test buttons found: " .. clickedTest .. " (expected 2) FAIL"); soundFail = soundFail + 1 end
+if soundFail > 0 then os.exit(1) end
+print("SOUND OK")

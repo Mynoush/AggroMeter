@@ -2139,8 +2139,10 @@ end
 
 local function PlayAggroSound(tier, key, force)
     if not db then return end
+    -- The sound toggle applies to tests too, so "Test" previews what you will hear.
+    if db.soundEnabled == false then return end
     if not force then
-        if not db.alertsEnabled or not db.soundEnabled then
+        if not db.alertsEnabled then
             return
         end
         if key and key == lastSoundKey then
@@ -2245,7 +2247,7 @@ local function ShowStealthNotice(force)
     stealthNoticeFrame:SetAlpha(1)
     stealthNoticeFrame:Show()
 
-    if (force or (db and db.alertsEnabled and db.soundEnabled)) and type(PlaySound) == "function" then
+    if db and db.soundEnabled ~= false and (force or db.alertsEnabled) and type(PlaySound) == "function" then
         pcall(PlaySound, NATIVE_SOUND_STEALTH, "Master")
     end
 end
