@@ -10,3 +10,4 @@ ignore:
   - logo.png
   - docs
   - .agents
+  - tools

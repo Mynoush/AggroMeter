@@ -30,7 +30,7 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 
 ### Full In-Game Configuration UI (`/am config`)
 
-3 dedicated tabs (**Appearance**, **Alerts & Text**, **Visibility**), live slider controls, `LibSharedMedia-3.0` texture & font pickers, one-click **Meters / Yards** toggle, and instant **EN / PT-BR** language switching:
+4 tabs (**General**, **Bar**, **Alerts**, **Visibility**), an always-visible live preview that highlights each change, `LibSharedMedia-3.0` texture & font pickers, **Meters / Yards** selector, and **Auto / EN / PT-BR / ES / FR** languages:
 
 ![AggroMeter Settings GUI](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/settings_gui.jpg)
 
@@ -41,7 +41,7 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 ### Real-Time Proximity & Pull Estimation
 * **Level-Scaled Pull Radius:** Adjusts estimated detection range according to player-vs-mob level differences (plus per-NPC override support by NPC ID).
 * **Rogue Stealth & Druid Prowl Mode:** Automatically switches to a tighter stealth detection estimate whenever Stealth or Prowl is active, and flashes a crimson **`!`** pre-detection alert using native WoW audio cues as you cross into danger range.
-* **Unit-Aware & Bilingual Proximity Alerts:** Shows an optional target proximity countdown banner (`5 yd / 5 m`) matching your chosen units and language, plus center-screen **`AGGRO! - Mob Name`** pull alerts (suppressed automatically while dead or a ghost).
+* **Unit-Aware & Localized Proximity Alerts:** Shows an optional target proximity countdown banner (`5 yd / 5 m`) matching your chosen units and language, plus center-screen **`AGGRO! - Mob Name`** pull alerts (suppressed automatically while dead or a ghost).
 * **Zero-Allocation Polling & Reload Scan:** Scans visible nameplates immediately after login or `/reload` and updates at **5–60 Hz** without per-tick memory allocation overhead.
 
 ### Full Visual Customization & Live Preview (`/am config`)
@@ -55,7 +55,7 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 * **Nameplate `AGGRO!` Indicator + Group Retention:** Temporarily flashes red indicators and `AGGRO!` on newly pulled nameplates, or enable **Keep `AGGRO!` on Bar in Group** to keep that mob marked clearly while targeting you in party/raid.
 * **Combat Hide Filters & Focus:** Independently hide proximity bars on mobs already fighting **you**, **your party/raid**, or **other players**; keep your **target / mouseover / DANGER** mobs at full opacity while dimming others to 55%; and hide distant safe mobs.
 * **Test Alert Buttons & Native Audio Option:** Preview proximity warnings or the stealth `!` cue safely inside Settings (**`Test Alert & Sound`** / **`Test Stealth Cue (!)`**), and choose between bundled tones or **Use WoW Native Sounds Only**.
-* **Meters (`M`) / Yards (`yd`) & Bilingual UI (`EN` / `PT-BR`):** Switch units and language anytime from Settings or slash commands.
+* **Meters (`M`) / Yards (`yd`) & 4 languages (`EN` / `PT-BR` / `ES` / `FR`):** Language follows your game client automatically; switch units and language anytime from Settings or slash commands.
 
 ---
 
@@ -67,7 +67,7 @@ World of Warcraft does not expose raw world coordinates or exact NPC aggro radii
 
 ## Quick Slash Commands (`/am` or `/aggrometer`)
 
-Type `/am config` to open Settings, `/am pos [below|above]` to anchor above/below, `/am alpha <0.25-1.00>` for opacity, `/am compact` for margin-only text, `/am unit` for Meters/Yards, `/am lang` for EN/PT-BR, `/am test` to test alerts, or `/am help` for all commands.
+Type `/am config` to open Settings, `/am pos [below|above]` to anchor above/below, `/am alpha <0.25-1.00>` for opacity, `/am compact` for margin-only text, `/am unit` for Meters/Yards, `/am lang` for Auto/EN/PT/ES/FR, `/am test` to test alerts, or `/am help` for all commands.
 
 ---
 

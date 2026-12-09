@@ -1,12 +1,19 @@
 ## Interface: 16001
 ## Title: Aggro|cff62d8ffMeter|r
-## Notes: Nameplate proximity & pull-radius bar with full in-game GUI, 41 bar styles, 23 fonts, smooth bars, combat & declutter filters, minimap button, and EN/PT-BR support.
+## Notes: Nameplate proximity & pull-radius bar with full in-game GUI, 41 bar styles, 23 fonts, smooth bars, combat & declutter filters, minimap button, and EN/PT-BR/ES/FR support.
 ## Author: Mynou
 ## Version: 1.1.0
 ## SavedVariables: AggroMeterDB
 ## OptionalDeps: AggroWarning
 ## Category: Combat
 ## Category-ptBR: Combate
+## Category-esES: Combate
+## Category-esMX: Combate
+## Category-frFR: Combat
+## Notes-ptBR: Barra de proximidade e raio de pull nas nameplates, com interface completa, alertas, filtros de combate e suporte a EN/PT-BR/ES/FR.
+## Notes-esES: Barra de proximidad y alcance de aggro en las placas de nombre, con interfaz completa, alertas, filtros de combate y soporte EN/PT-BR/ES/FR.
+## Notes-esMX: Barra de proximidad y alcance de aggro en las placas de nombre, con interfaz completa, alertas, filtros de combate y soporte EN/PT-BR/ES/FR.
+## Notes-frFR: Barre de proximité et de portée d'aggro sur les barres de nom, avec interface complète, alertes, filtres de combat et support EN/PT-BR/ES/FR.
 ## X-Curse-Project-ID: 1816609
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\AggroMeter\Media\Textures\icon.tga

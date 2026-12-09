@@ -6,6 +6,25 @@ All notable changes to **AggroMeter** will be documented in this file.
 
 ## [Unreleased]
 
+### Settings window redesign
+- **New layout:** four tabs by intent (**General**, **Bar**, **Alerts**, **Visibility**) instead of three mixed ones. Bar behavior options moved out of the typography card, minimap/floating buttons moved to General, and the update rate moved to an Advanced section.
+- **Master switch in the header:** enable/disable now sits next to the title on every tab; when off, the window dims and the preview says so.
+- **Bigger, fixed live preview:** the preview is always visible above the tabs, drawn 1.35x larger. Changing any setting outlines the bar in gold and shows a badge with the setting and its new value.
+- **Clear choices:** unit, language, bar position, text outline and update speed are now segmented controls (the active option is highlighted) instead of buttons that mixed the current state and the action in one label.
+- **Text outline** is one None / Thin / Thick choice (replaces the overlapping Outline + Bold checkboxes); "Mono" is now "Pixel text".
+- **Dependencies are visible:** "State prefix" and "Margin only" are indented under "Show distance" and disabled while it is off; same for "Built-in WoW sounds" under "Play alert sounds".
+- **Safer reset:** "Reset all..." asks for confirmation; a new "Reset tab" restores only the current tab. The redundant Close button was replaced by a "Changes save automatically" note.
+- **Sliders:** mouse wheel adjusts one step, right-click restores the default; min/max labels removed.
+- **Visual identity:** slate and gold flat buttons replace the red Blizzard buttons; the title and section headers use the bundled Prototype font, with the addon icon and version in the header.
+
+### Languages
+- **Spanish and French** added to menus, bar labels, alerts and tooltips.
+- **Auto language (new default):** follows the game client (ptBR, esES/esMX, frFR, otherwise English). Existing saved choices are kept.
+- Bar state words (SAFE / CAUTION) are now translated in every language.
+- Missing translations fall back to English instead of breaking.
+- `/am lang [auto|en|pt|es|fr]`; with no argument it cycles through them.
+- Strings live in `tools/locales.py`; `python3 tools/gen_locales.py` regenerates the Lua table.
+
 ### Fixes
 - **AggroWarning import:** The `.toc` now lists AggroWarning as an optional dependency, so it loads first and its settings are actually imported on AggroMeter's first load.
 - **Stale danger background:** Bars whose distance becomes unreadable now reset to the neutral background instead of keeping a previous red danger/aggro state.
