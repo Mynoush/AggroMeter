@@ -8,7 +8,7 @@ local function ReadAddonVersion()
             return version
         end
     end
-    return "1.1.0"
+    return "1.2.0"
 end
 
 local ADDON_VERSION = ReadAddonVersion()
@@ -643,7 +643,7 @@ local defaults = {
     minimapAngle = 220,
     updateRate = 25,
     unitSystem = "yards",
-    language = "en",
+    language = "auto",
 }
 
 local function CopyDefaults(source, target)
@@ -663,261 +663,589 @@ local ToggleConfigFrame
 
 local STRINGS = {
     en = {
-        -- Config window & Tabs
-        CONFIG_TITLE         = "AggroMeter - Settings",
-        TAB_APPEARANCE       = "Appearance",
-        TAB_ALERTS           = "Alerts & Text",
+        SEC_PREVIEW          = "Preview",
+        PREVIEW_HINT         = "Click the bar to change state",
+        PREVIEW_DISABLED     = "AggroMeter is disabled",
+        MOB_SAMPLE           = "Scarlet Guard",
+        MASTER_ON            = "Enabled",
+        MASTER_OFF           = "Disabled",
+        DESC_ENABLED         = "Master switch. Turns all aggro bars and warnings on or off.",
+        TAB_GENERAL          = "General",
+        TAB_BAR              = "Bar",
+        TAB_ALERTS           = "Alerts",
         TAB_VISIBILITY       = "Visibility",
-        -- Section Headers
-        SEC_PREVIEW          = "Live Preview",
-        PREVIEW_HINT         = "Click bar to cycle: SAFE / CAUTION / DANGER / AGGRO!",
-        SEC_DIMENSIONS       = "Dimensions, Position & Speed",
-        SEC_STYLE            = "Bar Texture & Typography",
-        SEC_BARTEXT          = "General & Bar Text",
-        SEC_SCREENALERTS     = "Screen & Sound Warnings",
-        SEC_BARAGGRO         = "Nameplate Pull Indicator",
-        SEC_COMBATHIDE       = "Hide Bar During Combat",
-        SEC_DECLUTTER        = "Screen Declutter & Focus",
-        -- Slider labels & tooltips
-        SLIDER_OFFSETY       = "Vertical Offset (Y)",
-        DESC_OFFSETY         = "Moves the aggro bar up or down relative to the enemy nameplate.",
-        SLIDER_FONTSIZE      = "Font Size",
-        DESC_FONTSIZE        = "Adjusts the text size inside the aggro bar.",
-        SLIDER_WIDTH         = "Bar Width",
-        DESC_WIDTH           = "Adjusts the horizontal width of the aggro bar.",
-        SLIDER_HEIGHT        = "Bar Height",
-        DESC_HEIGHT          = "Adjusts the vertical thickness of the aggro bar.",
-        SLIDER_SCALE         = "Bar Scale",
+        SAVED_AUTO           = "Changes save automatically",
+        BTN_RESET_TAB        = "Reset tab",
+        DESC_RESET_TAB       = "Restores only the options on this tab to their defaults.",
+        BTN_RESET            = "Reset all...",
+        DESC_BTN_RESET       = "Restores every setting, including button positions. Asks for confirmation first.",
+        CONFIRM_RESET        = "Reset all AggroMeter settings?\nSizes, fonts, alerts and button positions return to their defaults.",
+        BTN_CONFIRM_RESET    = "Reset",
+        BTN_CANCEL           = "Cancel",
+        VAL_ON               = "on",
+        VAL_OFF              = "off",
+        TIP_SLIDER           = "Mouse wheel: fine adjust. Right-click: default value.",
+        SEC_PREFS            = "Preferences",
+        LABEL_UNIT           = "Distance unit",
+        DESC_BTN_UNIT        = "Switches every distance on bars and alerts between yards and meters.",
+        LABEL_LANG           = "Language",
+        LANG_AUTO            = "Auto",
+        HINT_LANG_AUTO       = "Auto follows your game client language.",
+        DESC_BTN_LANG        = "Language of menus, bar labels and alerts.",
+        SEC_ACCESS           = "Access buttons",
+        CHECK_MINIMAPBTN     = "Minimap button",
+        DESC_MINIMAPBTN      = "Shows the AggroMeter button on the edge of your minimap.",
+        CHECK_FLOATBTN       = "Floating screen button",
+        DESC_FLOATBTN        = "Shows the small draggable quick-access button on your screen.",
+        SEC_ADVANCED         = "Advanced",
+        LABEL_RATE           = "Distance updates",
+        RATE_ECO             = "Saver",
+        RATE_NORMAL          = "Normal",
+        RATE_FAST            = "Fast",
+        HINT_RATE            = "Saver 10x/s, Normal 25x/s, Fast 60x/s. Faster reacts sooner, uses more CPU.",
+        DESC_UPDATERATE      = "How many times per second distances are checked.",
+        SEC_POSSIZE          = "Position & size",
+        LABEL_POS            = "Position on nameplate",
+        POS_ABOVE            = "Above",
+        POS_BELOW            = "Below",
+        DESC_BTN_POS         = "Places the AggroMeter bar above or below the enemy health bar.",
+        SLIDER_OFFSETY       = "Vertical offset",
+        DESC_OFFSETY         = "Moves the bar up or down relative to the enemy nameplate.",
+        SLIDER_FONTSIZE      = "Font size",
+        DESC_FONTSIZE        = "Size of the text inside the bar.",
+        SLIDER_WIDTH         = "Width",
+        DESC_WIDTH           = "Horizontal width of the bar.",
+        SLIDER_HEIGHT        = "Height",
+        DESC_HEIGHT          = "Thickness of the bar.",
+        SLIDER_SCALE         = "Scale",
         DESC_SCALE           = "Multiplies the overall size of the bar and its text.",
-        SLIDER_ALPHA         = "Bar Opacity",
-        DESC_ALPHA           = "Adjusts the base transparency of enemy nameplate bars.",
-        SLIDER_UPDATERATE    = "Update Rate",
-        DESC_UPDATERATE      = "How many times per second distance checks run. Higher values react faster.",
-        BTN_POS_BELOW        = "Position: Below Nameplate",
-        BTN_POS_ABOVE        = "Position: Above Nameplate",
-        DESC_BTN_POS         = "Anchors the AggroMeter bar below or above the enemy nameplate health bar.",
-        -- Font & Texture section
-        FONT_LABEL           = "Bar Font:",
+        SLIDER_ALPHA         = "Opacity",
+        DESC_ALPHA           = "Base transparency of the bars on enemy nameplates.",
+        SEC_STYLE            = "Font & texture",
         FONT_SELECT_BTN      = "Font: %s",
-        DESC_FONT_SELECT     = "Click to choose the font used on the bar, or use < and > to cycle.",
-        TEX_SELECT_BTN       = "Bar Texture: %s",
-        DESC_TEX_SELECT      = "Click to choose the status bar fill texture, or use < and > to cycle.",
-        TEX_DEFAULT          = "Default (Blizzard)",
-        FONT_STYLE_LABEL     = "Text Style:",
-        STYLE_OUTLINE        = "Outline",
-        DESC_STYLE_OUTLINE   = "Adds a thin black border around letters for readability.",
-        STYLE_BOLD           = "Bold",
-        DESC_STYLE_BOLD      = "Uses a thick outline around letters to make the text bolder.",
-        STYLE_SHADOW         = "Shadow",
-        DESC_STYLE_SHADOW    = "Renders a subtle drop shadow behind the bar text.",
-        STYLE_MONO           = "Mono",
-        DESC_STYLE_MONO      = "Renders crisp pixel-aligned text without anti-aliasing.",
-        FONT_APPLY           = "Apply",
+        DESC_FONT_SELECT     = "Click to open the font list, or use < and > to cycle.",
         FONT_DEFAULT         = "Default (Friz Quadrata)",
-        -- Toggle buttons
-        BTN_UNIT_TO_METERS   = "Unit: Yards (Click for Meters)",
-        BTN_UNIT_TO_YARDS    = "Unit: Meters (Click for Yards)",
-        DESC_BTN_UNIT        = "Switches all distance displays between Yards (yd) and Meters (M).",
-        BTN_LANG             = "Language: EN (Mudar p/ PT)",
-        DESC_BTN_LANG        = "Switches all addon menus and bar labels between English and Portuguese.",
-        -- Bottom buttons
-        BTN_RESET            = "Reset Defaults",
-        DESC_BTN_RESET       = "Restores all sliders, fonts, textures, and options to their default values.",
-        BTN_CLOSE            = "Close",
-        -- Checkboxes & descriptions
-        CHECK_ENABLED        = "Enable Addon",
-        DESC_ENABLED         = "Master switch. Enables or disables all aggro bars and warnings.",
-        CHECK_SHOWTEXT       = "Show Distance Text",
-        DESC_SHOWTEXT        = "Displays remaining safety margin and estimated aggro radius on the bar.",
-        CHECK_STATUSTEXT     = "Show State Prefix (SAFE / CAUTION)",
-        DESC_STATUSTEXT      = "Adds SAFE or CAUTION before the distance numbers on the bar.",
-        CHECK_COMPACTTEXT    = "Compact Text (Margin Only)",
-        DESC_COMPACTTEXT     = "Displays only the remaining safety margin without repeating the total aggro radius.",
-        CHECK_WARNING        = "5 yd / 5m Proximity Warning (Target)",
-        DESC_WARNING         = "Shows a raid-style warning and sound when your current target is within 5 yards / meters of pulling.",
-        CHECK_PULLALERT      = "Screen Pull Alert (AGGRO!)",
-        DESC_PULLALERT       = "Flashes 'AGGRO! - Mob Name' in the center of the screen when you pull a mob.",
-        CHECK_STEALTH        = "Stealth Detection Warning (!)",
-        DESC_STEALTH         = "For Rogues/Druids in stealth: flashes a red '!' before entering a mob's detection radius.",
-        CHECK_NATIVESOUNDS   = "Use WoW Native Sounds Only",
-        DESC_NATIVESOUNDS   = "Uses built-in World of Warcraft client SoundKits instead of bundled audio files.",
-        BTN_TEST_ALERT       = "Test Alert & Sound",
-        DESC_TEST_ALERT      = "Previews the center-screen proximity warning banner and plays the danger alert audio.",
-        BTN_TEST_STEALTH     = "Test Stealth Cue (!)",
-        DESC_TEST_STEALTH    = "Previews the crimson stealth pre-detection '!' indicator and its alert sound.",
-        CHECK_INVERTBAR      = "Fill Bar on Danger",
-        DESC_INVERTBAR       = "Inverts the bar: starts empty when safe and fills up in red as you get closer to pulling.",
-        CHECK_AGGROGRAPHIC   = "Flash AGGRO! on Bar (2.2s)",
-        DESC_AGGROGRAPHIC    = "Temporarily flashes red circles and 'AGGRO!' inside the bar when a mob aggros you.",
-        CHECK_KEEPGROUPAGGRO = "Keep AGGRO! on Bar in Group",
-        DESC_KEEPGROUPAGGRO  = "In party/raid, keeps the red 'AGGRO!' bar visible for as long as that mob is targeting you.",
-        CHECK_HIDESELF       = "Hide Bar in My Combat",
-        DESC_HIDESELF        = "Hides the distance bar once you (or your pet) are already fighting that enemy.",
-        CHECK_HIDEGROUP      = "Hide Bar in Group Combat",
-        DESC_HIDEGROUP       = "Hides the bar if anyone in your party or raid is already in combat with that enemy.",
-        CHECK_HIDEOTHER      = "Hide Bar in Others' Combat",
-        DESC_HIDEOTHER       = "Hides the bar if another player outside your group has already pulled or tapped that enemy.",
-        CHECK_SMOOTHBAR      = "Smooth Bar Motion",
-        DESC_SMOOTHBAR       = "Smoothly glides the bar fill and color instead of jumping in discrete steps.",
-        CHECK_FADENONTAR     = "Focus on Target (Dim Others)",
-        DESC_FADENONTAR      = "Keeps your target, mouseover, and DANGER mobs at 100% opacity while dimming other mobs to 55%.",
-        CHECK_HIDEFAR        = "Hide Far Safe Mobs",
-        DESC_HIDEFAR         = "Hides the bar on enemies that are very far away (>20 yd safety margin), showing it only as you approach.",
-        CHECK_SOUND          = "Enable Warning Sounds",
-        DESC_SOUND           = "Plays audio cues when approaching aggro range or when stealth detection triggers.",
-        CHECK_MINIMAPBTN     = "Show Minimap Button",
-        DESC_MINIMAPBTN      = "Displays the AggroMeter button around the edge of your Minimap.",
-        CHECK_FLOATBTN       = "Show Floating Screen Button",
-        DESC_FLOATBTN        = "Displays the compact draggable quick-access button on your screen.",
-        -- Quick button & minimap tooltip
-        TIP_TITLE            = "AggroMeter",
-        TIP_STATUS_ON        = "Status: ENABLED",
-        TIP_STATUS_OFF       = "Status: DISABLED",
-        TIP_LCLICK_CONFIG    = "Left-Click: Open Settings",
-        TIP_RCLICK_TOGGLE    = "Right-Click: Enable / Disable Addon",
-        TIP_DRAG             = "Drag: Move button",
-        -- Distance unit labels & alerts
+        TEX_SELECT_BTN       = "Texture: %s",
+        DESC_TEX_SELECT      = "Click to choose the bar fill texture, or use < and > to cycle.",
+        TEX_DEFAULT          = "Default (Blizzard)",
+        LABEL_OUTLINE        = "Text outline",
+        OUTLINE_NONE         = "None",
+        OUTLINE_THIN         = "Thin",
+        OUTLINE_THICK        = "Thick",
+        DESC_OUTLINE         = "Thin adds a black border around letters. Thick makes it heavier for busy backgrounds.",
+        STYLE_SHADOW         = "Text shadow",
+        DESC_STYLE_SHADOW    = "Draws a soft shadow behind the bar text.",
+        STYLE_MONO           = "Pixel text",
+        DESC_STYLE_MONO      = "Draws crisp pixel-aligned text without smoothing.",
+        SEC_BARTEXT          = "Bar text",
+        CHECK_SHOWTEXT       = "Show distance",
+        DESC_SHOWTEXT        = "Shows the remaining safety margin and the estimated aggro range on the bar.",
+        CHECK_STATUSTEXT     = "State prefix (SAFE / CAUTION)",
+        DESC_STATUSTEXT      = "Adds the state word before the distance numbers.",
+        CHECK_COMPACTTEXT    = "Margin only (hide total range)",
+        DESC_COMPACTTEXT     = "Shows only the remaining margin, without repeating the total aggro range.",
+        SEC_BEHAVIOR         = "Behavior",
+        CHECK_SMOOTHBAR      = "Smooth motion",
+        DESC_SMOOTHBAR       = "Glides the bar fill and color instead of jumping in steps.",
+        CHECK_INVERTBAR      = "Fill the bar as danger rises",
+        DESC_INVERTBAR       = "The bar starts empty when safe and fills up in red as you get closer to pulling.",
+        SEC_SCREENALERTS     = "On screen",
+        CHECK_WARNING        = "Warning at 5 %s from target",
+        DESC_WARNING         = "Shows a center-screen warning and sound when your target is about to be pulled.",
+        BTN_TEST             = "Test",
+        DESC_TEST_ALERT      = "Previews the center-screen warning and plays its sound.",
+        CHECK_PULLALERT      = "\"AGGRO!\" alert on pull",
+        DESC_PULLALERT       = "Flashes 'AGGRO! - Mob name' in the center of the screen when a mob turns on you.",
+        CHECK_STEALTH        = "Stealth detection warning (!)",
+        DESC_STEALTH         = "For stealthed Rogues and Druids: flashes a red '!' before you enter a mob's detection range.",
+        DESC_TEST_STEALTH    = "Previews the red stealth '!' and its sound.",
+        SEC_SOUND            = "Sound",
+        CHECK_SOUND          = "Play alert sounds",
+        DESC_SOUND           = "Plays audio cues when you approach aggro range or stealth detection.",
+        CHECK_NATIVESOUNDS   = "Use only built-in WoW sounds",
+        DESC_NATIVESOUNDS    = "Uses the game's own sound effects instead of the addon's audio files.",
+        SEC_BARAGGRO         = "On nameplate",
+        CHECK_AGGROGRAPHIC   = "Flash AGGRO! on the bar when pulled",
+        DESC_AGGROGRAPHIC    = "Briefly flashes red circles and 'AGGRO!' inside the bar when a mob aggros you.",
+        CHECK_KEEPGROUPAGGRO = "Keep AGGRO! while the mob attacks me (group)",
+        DESC_KEEPGROUPAGGRO  = "In party or raid, keeps the red 'AGGRO!' bar while that mob is targeting you.",
+        SEC_COMBATHIDE       = "Hide the bar when the mob is already fighting...",
+        CHECK_HIDESELF       = "...me or my pet",
+        DESC_HIDESELF        = "Hides the bar once you or your pet are fighting that enemy.",
+        CHECK_HIDEGROUP      = "...someone in my group",
+        DESC_HIDEGROUP       = "Hides the bar if anyone in your party or raid is already fighting that enemy.",
+        CHECK_HIDEOTHER      = "...another player",
+        DESC_HIDEOTHER       = "Hides the bar if a player outside your group has already pulled or tapped that enemy.",
+        SEC_DECLUTTER        = "Focus",
+        CHECK_FADENONTAR     = "Dim mobs that aren't my target",
+        DESC_FADENONTAR      = "Keeps your target, mouseover and DANGER mobs at full opacity and dims the rest to 55%.",
+        CHECK_HIDEFAR        = "Hide far, safe mobs",
+        DESC_HIDEFAR         = "Hides the bar on enemies whose margin is beyond the full bar; it appears as you approach.",
         UNIT_M               = "M",
         UNIT_YD              = "yd",
         LABEL_RANGE          = "Range",
+        STATE_SAFE           = "SAFE",
+        STATE_CAUTION        = "CAUTION",
         TEXT_ZERO_RANGE      = "DANGER",
         ALERT_PREFIX         = "AGGRO ALERT",
         ALERT_AT_RANGE       = "AGGRO ALERT - AT ESTIMATED RANGE",
-        OPT_PANEL_DESC       = "Nameplate proximity & pull-radius bar with real-time styling, alerts, and combat filters.",
+        TIP_TITLE            = "AggroMeter",
+        TIP_STATUS_ON        = "Status: ENABLED",
+        TIP_STATUS_OFF       = "Status: DISABLED",
+        TIP_LCLICK_CONFIG    = "Left-click: open settings",
+        TIP_RCLICK_TOGGLE    = "Right-click: enable / disable",
+        TIP_DRAG             = "Drag: move button",
+        OPT_PANEL_DESC       = "Nameplate proximity & pull-radius bar with live styling, alerts and combat filters.",
         OPT_OPEN_BTN         = "Open AggroMeter Settings",
-        -- Login message
         LOGIN                = "v%s loaded (by Mynou). Enemy nameplates must be enabled. /am config",
+        CHAT_LANGUAGE        = "language: %s",
+        CHAT_LANG_USAGE      = "usage: /am lang [auto|en|pt|es|fr]",
+        LANG_NAME            = "English",
     },
     pt = {
-        -- Config window & Tabs
-        CONFIG_TITLE         = "AggroMeter - Configura\195\167\195\181es",
-        TAB_APPEARANCE       = "Apar\195\170ncia",
-        TAB_ALERTS           = "Alertas e Texto",
+        SEC_PREVIEW          = "Pr\195\169-visualiza\195\167\195\163o",
+        PREVIEW_HINT         = "Clique na barra para mudar o estado",
+        PREVIEW_DISABLED     = "AggroMeter est\195\161 desativado",
+        MOB_SAMPLE           = "Guarda Escarlate",
+        MASTER_ON            = "Ativado",
+        MASTER_OFF           = "Desativado",
+        DESC_ENABLED         = "Chave geral. Liga ou desliga todas as barras e alertas do addon.",
+        TAB_GENERAL          = "Geral",
+        TAB_BAR              = "Barra",
+        TAB_ALERTS           = "Alertas",
         TAB_VISIBILITY       = "Visibilidade",
-        -- Section Headers
-        SEC_PREVIEW          = "Pr\195\169-visualiza\195\167\195\163o ao Vivo",
-        PREVIEW_HINT         = "Clique na barra para alternar: SAFE / CAUTION / PERIGO / AGGRO!",
-        SEC_DIMENSIONS       = "Dimens\195\181es, Posi\195\167\195\163o e Velocidade",
-        SEC_STYLE            = "Textura e Tipografia",
-        SEC_BARTEXT          = "Geral e Texto da Barra",
-        SEC_SCREENALERTS     = "Avisos na Tela e Som",
-        SEC_BARAGGRO         = "Indicador de Aggro na Barra",
-        SEC_COMBATHIDE       = "Ocultar Barra em Combate",
-        SEC_DECLUTTER        = "Limpeza Visual e Foco",
-        -- Slider labels & tooltips
-        SLIDER_OFFSETY       = "Posi\195\167\195\163o Vertical (Y)",
-        DESC_OFFSETY         = "Move a barra de aggro para cima ou para baixo em rela\195\167\195\163o ao nameplate do inimigo.",
-        SLIDER_FONTSIZE      = "Tamanho da Fonte",
-        DESC_FONTSIZE        = "Ajusta o tamanho do texto exibido dentro da barra.",
-        SLIDER_WIDTH         = "Largura da Barra",
-        DESC_WIDTH           = "Ajusta a largura horizontal da barra de aggro.",
-        SLIDER_HEIGHT        = "Altura da Barra",
-        DESC_HEIGHT          = "Ajusta a espessura vertical da barra de aggro.",
-        SLIDER_SCALE         = "Escala Geral",
-        DESC_SCALE           = "Multiplica o tamanho total da barra e de seus elementos.",
-        SLIDER_ALPHA         = "Opacidade da Barra",
-        DESC_ALPHA           = "Ajusta a transpar\195\170ncia padr\195\163o das barras exibidas nos nameplates.",
-        SLIDER_UPDATERATE    = "Taxa de Leitura",
-        DESC_UPDATERATE      = "Quantas vezes por segundo a dist\195\162ncia \195\169 verificada. Valores maiores reagem mais r\195\161pido.",
-        BTN_POS_BELOW        = "Posi\195\167\195\163o: Abaixo da Barra",
-        BTN_POS_ABOVE        = "Posi\195\167\195\163o: Acima da Barra",
-        DESC_BTN_POS         = "Ancora a barra do AggroMeter abaixo ou acima da barra de vida do inimigo.",
-        -- Font & Texture section
-        FONT_LABEL           = "Fonte da Barra:",
+        SAVED_AUTO           = "Salvo automaticamente",
+        BTN_RESET_TAB        = "Restaurar aba",
+        DESC_RESET_TAB       = "Restaura apenas as op\195\167\195\181es desta aba para o padr\195\163o.",
+        BTN_RESET            = "Restaurar tudo...",
+        DESC_BTN_RESET       = "Restaura todas as configura\195\167\195\181es, inclusive a posi\195\167\195\163o dos bot\195\181es. Pede confirma\195\167\195\163o antes.",
+        CONFIRM_RESET        = "Restaurar todas as configura\195\167\195\181es do AggroMeter?\nTamanhos, fontes, alertas e posi\195\167\195\163o dos bot\195\181es voltam ao padr\195\163o.",
+        BTN_CONFIRM_RESET    = "Restaurar",
+        BTN_CANCEL           = "Cancelar",
+        VAL_ON               = "ligado",
+        VAL_OFF              = "desligado",
+        TIP_SLIDER           = "Roda do mouse: ajuste fino. Clique direito: valor padr\195\163o.",
+        SEC_PREFS            = "Prefer\195\170ncias",
+        LABEL_UNIT           = "Unidade de dist\195\162ncia",
+        DESC_BTN_UNIT        = "Alterna todas as dist\195\162ncias das barras e alertas entre jardas e metros.",
+        LABEL_LANG           = "Idioma",
+        LANG_AUTO            = "Auto",
+        HINT_LANG_AUTO       = "Auto segue o idioma do seu cliente do jogo.",
+        DESC_BTN_LANG        = "Idioma dos menus, textos da barra e alertas.",
+        SEC_ACCESS           = "Bot\195\181es de acesso",
+        CHECK_MINIMAPBTN     = "Bot\195\163o no minimapa",
+        DESC_MINIMAPBTN      = "Exibe o bot\195\163o do AggroMeter na borda do minimapa.",
+        CHECK_FLOATBTN       = "Bot\195\163o flutuante na tela",
+        DESC_FLOATBTN        = "Exibe o pequeno bot\195\163o de acesso r\195\161pido, que pode ser arrastado pela tela.",
+        SEC_ADVANCED         = "Avan\195\167ado",
+        LABEL_RATE           = "Atualiza\195\167\195\163o da dist\195\162ncia",
+        RATE_ECO             = "Econ\195\180mica",
+        RATE_NORMAL          = "Normal",
+        RATE_FAST            = "R\195\161pida",
+        HINT_RATE            = "Econ\195\180mica 10x/s, Normal 25x/s, R\195\161pida 60x/s. Mais r\195\161pida reage antes e usa mais CPU.",
+        DESC_UPDATERATE      = "Quantas vezes por segundo a dist\195\162ncia \195\169 verificada.",
+        SEC_POSSIZE          = "Posi\195\167\195\163o e tamanho",
+        LABEL_POS            = "Posi\195\167\195\163o na nameplate",
+        POS_ABOVE            = "Acima",
+        POS_BELOW            = "Abaixo",
+        DESC_BTN_POS         = "Coloca a barra do AggroMeter acima ou abaixo da barra de vida do inimigo.",
+        SLIDER_OFFSETY       = "Ajuste vertical",
+        DESC_OFFSETY         = "Move a barra para cima ou para baixo em rela\195\167\195\163o \195\160 nameplate do inimigo.",
+        SLIDER_FONTSIZE      = "Tamanho da fonte",
+        DESC_FONTSIZE        = "Tamanho do texto dentro da barra.",
+        SLIDER_WIDTH         = "Largura",
+        DESC_WIDTH           = "Largura horizontal da barra.",
+        SLIDER_HEIGHT        = "Altura",
+        DESC_HEIGHT          = "Espessura da barra.",
+        SLIDER_SCALE         = "Escala",
+        DESC_SCALE           = "Multiplica o tamanho total da barra e do texto.",
+        SLIDER_ALPHA         = "Opacidade",
+        DESC_ALPHA           = "Transpar\195\170ncia padr\195\163o das barras nas nameplates inimigas.",
+        SEC_STYLE            = "Fonte e textura",
         FONT_SELECT_BTN      = "Fonte: %s",
-        DESC_FONT_SELECT     = "Clique para abrir a lista de fontes ou use < e > para alternar rapidamente.",
-        TEX_SELECT_BTN       = "Textura: %s",
-        DESC_TEX_SELECT      = "Clique para escolher a textura de preenchimento da barra ou use < e >.",
-        TEX_DEFAULT          = "Padr\195\163o (Blizzard)",
-        FONT_STYLE_LABEL     = "Estilo do Texto:",
-        STYLE_OUTLINE        = "Contorno",
-        DESC_STYLE_OUTLINE   = "Adiciona uma borda preta fina ao redor das letras para facilitar a leitura.",
-        STYLE_BOLD           = "Negrito",
-        DESC_STYLE_BOLD      = "Aplica um contorno espesso deixando o texto mais forte e destacado.",
-        STYLE_SHADOW         = "Sombra",
-        DESC_STYLE_SHADOW    = "Desenha uma sombra suave atr\195\161s do texto da barra.",
-        STYLE_MONO           = "Mono",
-        DESC_STYLE_MONO      = "Renderiza o texto alinhado aos pixels, sem suaviza\195\167\195\163o de borda.",
-        FONT_APPLY           = "Aplicar",
+        DESC_FONT_SELECT     = "Clique para abrir a lista de fontes ou use < e > para alternar.",
         FONT_DEFAULT         = "Padr\195\163o (Friz Quadrata)",
-        -- Toggle buttons
-        BTN_UNIT_TO_METERS   = "Unidade: Jardas (Usar Metros)",
-        BTN_UNIT_TO_YARDS    = "Unidade: Metros (Usar Jardas)",
-        DESC_BTN_UNIT        = "Alterna todas as medidas de dist\195\162ncia entre Metros (M) e Jardas (jd).",
-        BTN_LANG             = "Idioma: PT (Switch to EN)",
-        DESC_BTN_LANG        = "Alterna todos os textos do menu e das barras entre Portugu\195\170s e Ingl\195\170s.",
-        -- Bottom buttons
-        BTN_RESET            = "Restaurar Padr\195\181es",
-        DESC_BTN_RESET       = "Restaura todas as medidas, fontes, texturas e op\195\167\195\181es para os valores originais.",
-        BTN_CLOSE            = "Fechar",
-        -- Checkboxes & descriptions
-        CHECK_ENABLED        = "Ativar Addon",
-        DESC_ENABLED         = "Chave geral. Ativa ou desativa todas as barras e alertas do addon.",
-        CHECK_SHOWTEXT       = "Mostrar Dist\195\162ncia na Barra",
-        DESC_SHOWTEXT        = "Exibe a margem restante at\195\169 puxar aggro e a dist\195\162ncia estimada (Dist.) na barra.",
-        CHECK_STATUSTEXT     = "Exibir Prefixo (SAFE / CAUTION)",
-        DESC_STATUSTEXT      = "Adiciona a palavra SAFE ou CAUTION antes dos n\195\186meros de dist\195\162ncia na barra.",
-        CHECK_COMPACTTEXT    = "Texto Compacto (S\195\179 Margem)",
-        DESC_COMPACTTEXT     = "Mostra apenas a margem restante na barra, ocultando o raio total de aggro.",
-        CHECK_WARNING        = "Aviso de Aproxima\195\167\195\163o (Alvo)",
-        DESC_WARNING         = "Exibe um alerta central e som quando voc\195\170 chega perto (5 yd/m) de puxar o seu alvo atual.",
-        CHECK_PULLALERT      = "Alerta de Aggro na Tela",
-        DESC_PULLALERT       = "Exibe 'AGGRO! - Nome do Mob' no centro da tela no instante em que um inimigo vira em voc\195\170.",
-        CHECK_STEALTH        = "Alerta de Detec\195\167\195\163o em Stealth (!)",
-        DESC_STEALTH         = "Para Ladinos/Druidas furtivos: exibe um '!' vermelho ao entrar na zona de detec\195\167\195\163o do inimigo.",
-        CHECK_NATIVESOUNDS   = "Usar Apenas Sons Nativos do WoW",
-        DESC_NATIVESOUNDS   = "Usa os efeitos sonoros nativos do cliente do WoW em vez dos arquivos de \195\161udio embutidos.",
-        BTN_TEST_ALERT       = "Testar Alerta e Som",
-        DESC_TEST_ALERT      = "Exibe uma pr\195\169via do alerta de aproxima\195\167\195\163o no centro da tela e toca o som de perigo.",
-        BTN_TEST_STEALTH     = "Testar Alerta Stealth (!)",
-        DESC_TEST_STEALTH    = "Exibe uma pr\195\169via do '!' vermelho de stealth e toca o som de aviso.",
-        CHECK_INVERTBAR      = "Encher Barra ao Aproximar",
-        DESC_INVERTBAR       = "Inverte o preenchimento: a barra fica vazia quando seguro e enche em vermelho conforme o perigo aumenta.",
-        CHECK_AGGROGRAPHIC   = "Piscar AGGRO! na Barra (2.2s)",
-        DESC_AGGROGRAPHIC    = "Mostra c\195\173rculos vermelhos e 'AGGRO!' piscando na barra por 2.2s quando o mob \195\169 puxado.",
-        CHECK_KEEPGROUPAGGRO = "Fixar AGGRO! em Mim (Grupo/Raid)",
-        DESC_KEEPGROUPAGGRO  = "Em grupo ou raid, mant\195\169m a barra vermelha 'AGGRO!' acesa enquanto o inimigo estiver virado em voc\195\170.",
-        CHECK_HIDESELF       = "Ocultar no Meu Combate",
-        DESC_HIDESELF        = "Esconde a barra de dist\195\162ncia assim que voc\195\170 (ou seu pet) j\195\161 estiver lutando contra aquele inimigo.",
-        CHECK_HIDEGROUP      = "Ocultar no Combate do Grupo",
-        DESC_HIDEGROUP       = "Esconde a barra se qualquer membro do seu grupo ou raid j\195\161 estiver em combate com aquele inimigo.",
-        CHECK_HIDEOTHER      = "Ocultar no Combate de Terceiros",
-        DESC_HIDEOTHER       = "Esconde a barra se outro jogador fora do seu grupo j\195\161 tiver puxado ou marcado aquele inimigo.",
-        CHECK_SMOOTHBAR      = "Anima\195\167\195\163o Suave da Barra",
-        DESC_SMOOTHBAR       = "Faz a barra e suas cores deslizarem suavemente em vez de pular em degraus secos.",
-        CHECK_FADENONTAR     = "Destacar Apenas o Alvo (55%)",
-        DESC_FADENONTAR      = "Mant\195\169m seu alvo, mouseover e mobs em PERIGO em 100% de opacidade, reduzindo os demais para 55%.",
-        CHECK_HIDEFAR        = "Ocultar Mobs Muito Distantes",
-        DESC_HIDEFAR         = "Esconde a barra de inimigos que est\195\163o longe e seguros (>20 yd de margem), mostrando s\195\179 ao se aproximar.",
-        CHECK_SOUND          = "Ativar Sons de Alerta",
-        DESC_SOUND           = "Toca efeitos sonoros ao entrar na zona de aviso ou no alerta de detec\195\167\195\163o em stealth.",
-        CHECK_MINIMAPBTN     = "Mostrar Bot\195\163o no Minimapa",
-        DESC_MINIMAPBTN      = "Exibe o \195\173cone do AggroMeter acoplado \195\160 borda do seu Minimapa.",
-        CHECK_FLOATBTN       = "Mostrar Bot\195\163o Flutuante",
-        DESC_FLOATBTN        = "Exibe o pequeno bot\195\163o discreto de acesso r\195\161pido na tela.",
-        TIP_TITLE            = "AggroMeter",
-        TIP_STATUS_ON        = "Status: ATIVADO",
-        TIP_STATUS_OFF       = "Status: DESATIVADO",
-        TIP_LCLICK_CONFIG    = "Clique-Esq: Abrir Configura\195\167\195\181es",
-        TIP_RCLICK_TOGGLE    = "Clique-Dir: Ativar / Desativar Addon",
-        TIP_DRAG             = "Arraste: Mover bot\195\163o",
+        TEX_SELECT_BTN       = "Textura: %s",
+        DESC_TEX_SELECT      = "Clique para escolher a textura da barra ou use < e > para alternar.",
+        TEX_DEFAULT          = "Padr\195\163o (Blizzard)",
+        LABEL_OUTLINE        = "Contorno do texto",
+        OUTLINE_NONE         = "Nenhum",
+        OUTLINE_THIN         = "Fino",
+        OUTLINE_THICK        = "Grosso",
+        DESC_OUTLINE         = "Fino adiciona uma borda preta nas letras. Grosso refor\195\167a a borda para fundos carregados.",
+        STYLE_SHADOW         = "Sombra no texto",
+        DESC_STYLE_SHADOW    = "Desenha uma sombra suave atr\195\161s do texto da barra.",
+        STYLE_MONO           = "Texto pixelado",
+        DESC_STYLE_MONO      = "Desenha o texto alinhado aos pixels, sem suaviza\195\167\195\163o.",
+        SEC_BARTEXT          = "Texto na barra",
+        CHECK_SHOWTEXT       = "Mostrar dist\195\162ncia",
+        DESC_SHOWTEXT        = "Mostra a margem restante e o raio estimado de aggro na barra.",
+        CHECK_STATUSTEXT     = "Prefixo de estado (SEGURO / ATEN\195\135\195\131O)",
+        DESC_STATUSTEXT      = "Adiciona a palavra do estado antes dos n\195\186meros de dist\195\162ncia.",
+        CHECK_COMPACTTEXT    = "S\195\179 a margem (sem o raio total)",
+        DESC_COMPACTTEXT     = "Mostra s\195\179 a margem restante, sem repetir o raio total de aggro.",
+        SEC_BEHAVIOR         = "Comportamento",
+        CHECK_SMOOTHBAR      = "Anima\195\167\195\163o suave",
+        DESC_SMOOTHBAR       = "Faz o preenchimento e a cor deslizarem em vez de pular em degraus.",
+        CHECK_INVERTBAR      = "Encher a barra conforme o perigo aumenta",
+        DESC_INVERTBAR       = "A barra come\195\167a vazia quando seguro e enche em vermelho conforme voc\195\170 se aproxima do pull.",
+        SEC_SCREENALERTS     = "Na tela",
+        CHECK_WARNING        = "Aviso a 5 %s do alvo",
+        DESC_WARNING         = "Mostra um aviso no centro da tela e um som quando voc\195\170 est\195\161 prestes a puxar o alvo.",
+        BTN_TEST             = "Testar",
+        DESC_TEST_ALERT      = "Mostra uma pr\195\169via do aviso no centro da tela e toca o som.",
+        CHECK_PULLALERT      = "Alerta \"AGGRO!\" ao puxar",
+        DESC_PULLALERT       = "Exibe 'AGGRO! - Nome do mob' no centro da tela quando um inimigo vira em voc\195\170.",
+        CHECK_STEALTH        = "Aviso de detec\195\167\195\163o em stealth (!)",
+        DESC_STEALTH         = "Para Ladinos e Druidas furtivos: mostra um '!' vermelho antes de entrar no alcance de detec\195\167\195\163o.",
+        DESC_TEST_STEALTH    = "Mostra uma pr\195\169via do '!' vermelho de stealth e toca o som.",
+        SEC_SOUND            = "Som",
+        CHECK_SOUND          = "Tocar sons de alerta",
+        DESC_SOUND           = "Toca sons ao se aproximar do raio de aggro ou da detec\195\167\195\163o em stealth.",
+        CHECK_NATIVESOUNDS   = "Usar s\195\179 sons do pr\195\179prio WoW",
+        DESC_NATIVESOUNDS    = "Usa os sons do pr\195\179prio jogo em vez dos arquivos de \195\161udio do addon.",
+        SEC_BARAGGRO         = "Na nameplate",
+        CHECK_AGGROGRAPHIC   = "Piscar AGGRO! na barra ao puxar",
+        DESC_AGGROGRAPHIC    = "Pisca c\195\173rculos vermelhos e 'AGGRO!' na barra por alguns segundos quando o mob \195\169 puxado.",
+        CHECK_KEEPGROUPAGGRO = "Manter AGGRO! enquanto o mob me ataca (grupo)",
+        DESC_KEEPGROUPAGGRO  = "Em grupo ou raide, mant\195\169m a barra vermelha 'AGGRO!' enquanto o inimigo estiver em voc\195\170.",
+        SEC_COMBATHIDE       = "Esconder a barra quando o mob j\195\161 luta com...",
+        CHECK_HIDESELF       = "...comigo ou meu pet",
+        DESC_HIDESELF        = "Esconde a barra quando voc\195\170 ou seu pet j\195\161 est\195\163o lutando com o inimigo.",
+        CHECK_HIDEGROUP      = "...algu\195\169m do meu grupo",
+        DESC_HIDEGROUP       = "Esconde a barra se algu\195\169m do seu grupo ou raide j\195\161 estiver lutando com o inimigo.",
+        CHECK_HIDEOTHER      = "...outro jogador",
+        DESC_HIDEOTHER       = "Esconde a barra se um jogador de fora do grupo j\195\161 puxou ou marcou o inimigo.",
+        SEC_DECLUTTER        = "Foco",
+        CHECK_FADENONTAR     = "Esmaecer mobs que n\195\163o s\195\163o o alvo",
+        DESC_FADENONTAR      = "Mant\195\169m seu alvo, o mouseover e mobs em PERIGO em 100% e reduz os demais para 55%.",
+        CHECK_HIDEFAR        = "Esconder mobs longe e seguros",
+        DESC_HIDEFAR         = "Esconde a barra de inimigos com margem al\195\169m da barra cheia; ela aparece quando voc\195\170 se aproxima.",
         UNIT_M               = "M",
         UNIT_YD              = "jd",
         LABEL_RANGE          = "Dist.",
+        STATE_SAFE           = "SEGURO",
+        STATE_CAUTION        = "ATEN\195\135\195\131O",
         TEXT_ZERO_RANGE      = "PERIGO",
         ALERT_PREFIX         = "ALERTA DE AGGRO",
         ALERT_AT_RANGE       = "ALERTA DE AGGRO - NO LIMITE DE PULL",
-        OPT_PANEL_DESC       = "Barra de proximidade e margem de pull nos nameplates com interface visual, alertas e filtros de combate.",
-        OPT_OPEN_BTN         = "Abrir Configura\195\167\195\181es do AggroMeter",
-        LOGIN                = "v%s carregado (por Mynou). Nameplates inimigas devem estar ativas. /am config",
+        TIP_TITLE            = "AggroMeter",
+        TIP_STATUS_ON        = "Status: ATIVADO",
+        TIP_STATUS_OFF       = "Status: DESATIVADO",
+        TIP_LCLICK_CONFIG    = "Clique esquerdo: abrir configura\195\167\195\181es",
+        TIP_RCLICK_TOGGLE    = "Clique direito: ativar / desativar",
+        TIP_DRAG             = "Arrastar: mover bot\195\163o",
+        OPT_PANEL_DESC       = "Barra de proximidade e raio de pull nas nameplates, com estilo ao vivo, alertas e filtros de combate.",
+        OPT_OPEN_BTN         = "Abrir configura\195\167\195\181es do AggroMeter",
+        LOGIN                = "v%s carregado (por Mynou). As nameplates inimigas precisam estar ativas. /am config",
+        CHAT_LANGUAGE        = "idioma: %s",
+        CHAT_LANG_USAGE      = "uso: /am lang [auto|en|pt|es|fr]",
+        LANG_NAME            = "Portugu\195\170s",
+    },
+    es = {
+        SEC_PREVIEW          = "Vista previa",
+        PREVIEW_HINT         = "Haz clic en la barra para cambiar el estado",
+        PREVIEW_DISABLED     = "AggroMeter est\195\161 desactivado",
+        MOB_SAMPLE           = "Guardia Escarlata",
+        MASTER_ON            = "Activado",
+        MASTER_OFF           = "Desactivado",
+        DESC_ENABLED         = "Interruptor general. Activa o desactiva todas las barras y alertas.",
+        TAB_GENERAL          = "General",
+        TAB_BAR              = "Barra",
+        TAB_ALERTS           = "Alertas",
+        TAB_VISIBILITY       = "Visibilidad",
+        SAVED_AUTO           = "Guardado autom\195\161tico",
+        BTN_RESET_TAB        = "Restablecer pesta\195\177a",
+        DESC_RESET_TAB       = "Restablece solo las opciones de esta pesta\195\177a.",
+        BTN_RESET            = "Restablecer todo...",
+        DESC_BTN_RESET       = "Restablece toda la configuraci\195\179n, incluida la posici\195\179n de los botones. Pide confirmaci\195\179n antes.",
+        CONFIRM_RESET        = "\194\191Restablecer toda la configuraci\195\179n de AggroMeter?\nTama\195\177os, fuentes, alertas y posici\195\179n de los botones vuelven a los valores predeterminados.",
+        BTN_CONFIRM_RESET    = "Restablecer",
+        BTN_CANCEL           = "Cancelar",
+        VAL_ON               = "activado",
+        VAL_OFF              = "desactivado",
+        TIP_SLIDER           = "Rueda del rat\195\179n: ajuste fino. Clic derecho: valor predeterminado.",
+        SEC_PREFS            = "Preferencias",
+        LABEL_UNIT           = "Unidad de distancia",
+        DESC_BTN_UNIT        = "Cambia todas las distancias de barras y alertas entre yardas y metros.",
+        LABEL_LANG           = "Idioma",
+        LANG_AUTO            = "Auto",
+        HINT_LANG_AUTO       = "Auto sigue el idioma de tu cliente del juego.",
+        DESC_BTN_LANG        = "Idioma de los men\195\186s, textos de la barra y alertas.",
+        SEC_ACCESS           = "Botones de acceso",
+        CHECK_MINIMAPBTN     = "Bot\195\179n en el minimapa",
+        DESC_MINIMAPBTN      = "Muestra el bot\195\179n de AggroMeter en el borde del minimapa.",
+        CHECK_FLOATBTN       = "Bot\195\179n flotante en pantalla",
+        DESC_FLOATBTN        = "Muestra el peque\195\177o bot\195\179n de acceso r\195\161pido, que se puede arrastrar.",
+        SEC_ADVANCED         = "Avanzado",
+        LABEL_RATE           = "Actualizaci\195\179n de distancia",
+        RATE_ECO             = "Econ\195\179mica",
+        RATE_NORMAL          = "Normal",
+        RATE_FAST            = "R\195\161pida",
+        HINT_RATE            = "Econ\195\179mica 10x/s, Normal 25x/s, R\195\161pida 60x/s. M\195\161s r\195\161pida reacciona antes y usa m\195\161s CPU.",
+        DESC_UPDATERATE      = "Cu\195\161ntas veces por segundo se comprueba la distancia.",
+        SEC_POSSIZE          = "Posici\195\179n y tama\195\177o",
+        LABEL_POS            = "Posici\195\179n en la placa",
+        POS_ABOVE            = "Arriba",
+        POS_BELOW            = "Abajo",
+        DESC_BTN_POS         = "Coloca la barra de AggroMeter encima o debajo de la barra de vida del enemigo.",
+        SLIDER_OFFSETY       = "Ajuste vertical",
+        DESC_OFFSETY         = "Mueve la barra arriba o abajo respecto a la placa del enemigo.",
+        SLIDER_FONTSIZE      = "Tama\195\177o de fuente",
+        DESC_FONTSIZE        = "Tama\195\177o del texto dentro de la barra.",
+        SLIDER_WIDTH         = "Ancho",
+        DESC_WIDTH           = "Ancho horizontal de la barra.",
+        SLIDER_HEIGHT        = "Alto",
+        DESC_HEIGHT          = "Grosor de la barra.",
+        SLIDER_SCALE         = "Escala",
+        DESC_SCALE           = "Multiplica el tama\195\177o total de la barra y su texto.",
+        SLIDER_ALPHA         = "Opacidad",
+        DESC_ALPHA           = "Transparencia base de las barras en las placas enemigas.",
+        SEC_STYLE            = "Fuente y textura",
+        FONT_SELECT_BTN      = "Fuente: %s",
+        DESC_FONT_SELECT     = "Haz clic para abrir la lista de fuentes o usa < y > para cambiar.",
+        FONT_DEFAULT         = "Predeterminada (Friz Quadrata)",
+        TEX_SELECT_BTN       = "Textura: %s",
+        DESC_TEX_SELECT      = "Haz clic para elegir la textura de la barra o usa < y > para cambiar.",
+        TEX_DEFAULT          = "Predeterminada (Blizzard)",
+        LABEL_OUTLINE        = "Contorno del texto",
+        OUTLINE_NONE         = "Ninguno",
+        OUTLINE_THIN         = "Fino",
+        OUTLINE_THICK        = "Grueso",
+        DESC_OUTLINE         = "Fino a\195\177ade un borde negro a las letras. Grueso lo refuerza para fondos recargados.",
+        STYLE_SHADOW         = "Sombra del texto",
+        DESC_STYLE_SHADOW    = "Dibuja una sombra suave detr\195\161s del texto.",
+        STYLE_MONO           = "Texto pixelado",
+        DESC_STYLE_MONO      = "Dibuja el texto alineado a los p\195\173xeles, sin suavizado.",
+        SEC_BARTEXT          = "Texto de la barra",
+        CHECK_SHOWTEXT       = "Mostrar distancia",
+        DESC_SHOWTEXT        = "Muestra el margen restante y el alcance estimado de aggro en la barra.",
+        CHECK_STATUSTEXT     = "Prefijo de estado (SEGURO / CUIDADO)",
+        DESC_STATUSTEXT      = "A\195\177ade la palabra del estado antes de los n\195\186meros.",
+        CHECK_COMPACTTEXT    = "Solo el margen (sin el alcance total)",
+        DESC_COMPACTTEXT     = "Muestra solo el margen restante, sin repetir el alcance total.",
+        SEC_BEHAVIOR         = "Comportamiento",
+        CHECK_SMOOTHBAR      = "Animaci\195\179n suave",
+        DESC_SMOOTHBAR       = "Desliza el relleno y el color en lugar de saltar por pasos.",
+        CHECK_INVERTBAR      = "Llenar la barra al subir el peligro",
+        DESC_INVERTBAR       = "La barra empieza vac\195\173a cuando es seguro y se llena de rojo al acercarte.",
+        SEC_SCREENALERTS     = "En pantalla",
+        CHECK_WARNING        = "Aviso a 5 %s del objetivo",
+        DESC_WARNING         = "Muestra un aviso en el centro de la pantalla y un sonido cuando est\195\161s a punto de atraer al objetivo.",
+        BTN_TEST             = "Probar",
+        DESC_TEST_ALERT      = "Muestra una vista previa del aviso y reproduce el sonido.",
+        CHECK_PULLALERT      = "Alerta \"AGGRO!\" al atraer",
+        DESC_PULLALERT       = "Muestra 'AGGRO! - Nombre' en el centro de la pantalla cuando un enemigo va a por ti.",
+        CHECK_STEALTH        = "Aviso de detecci\195\179n en sigilo (!)",
+        DESC_STEALTH         = "Para p\195\173caros y druidas en sigilo: muestra un '!' rojo antes de entrar en el alcance de detecci\195\179n.",
+        DESC_TEST_STEALTH    = "Muestra una vista previa del '!' rojo de sigilo y su sonido.",
+        SEC_SOUND            = "Sonido",
+        CHECK_SOUND          = "Reproducir sonidos de alerta",
+        DESC_SOUND           = "Reproduce sonidos al acercarte al alcance de aggro o de detecci\195\179n.",
+        CHECK_NATIVESOUNDS   = "Usar solo sonidos de WoW",
+        DESC_NATIVESOUNDS    = "Usa los sonidos del propio juego en lugar de los del addon.",
+        SEC_BARAGGRO         = "En la placa",
+        CHECK_AGGROGRAPHIC   = "Parpadear AGGRO! en la barra al atraer",
+        DESC_AGGROGRAPHIC    = "Hace parpadear c\195\173rculos rojos y 'AGGRO!' en la barra cuando un enemigo te ataca.",
+        CHECK_KEEPGROUPAGGRO = "Mantener AGGRO! mientras me ataca (grupo)",
+        DESC_KEEPGROUPAGGRO  = "En grupo o banda, mantiene la barra roja 'AGGRO!' mientras ese enemigo te tenga como objetivo.",
+        SEC_COMBATHIDE       = "Ocultar la barra si el enemigo ya combate con...",
+        CHECK_HIDESELF       = "...conmigo o mi mascota",
+        DESC_HIDESELF        = "Oculta la barra cuando t\195\186 o tu mascota ya est\195\161is combatiendo con ese enemigo.",
+        CHECK_HIDEGROUP      = "...alguien de mi grupo",
+        DESC_HIDEGROUP       = "Oculta la barra si alguien de tu grupo o banda ya combate con ese enemigo.",
+        CHECK_HIDEOTHER      = "...otro jugador",
+        DESC_HIDEOTHER       = "Oculta la barra si un jugador ajeno a tu grupo ya atrajo o marc\195\179 al enemigo.",
+        SEC_DECLUTTER        = "Enfoque",
+        CHECK_FADENONTAR     = "Atenuar enemigos que no son mi objetivo",
+        DESC_FADENONTAR      = "Mantiene tu objetivo, el enemigo bajo el rat\195\179n y los que est\195\161n en PELIGRO al 100% y aten\195\186a el resto al 55%.",
+        CHECK_HIDEFAR        = "Ocultar enemigos lejanos y seguros",
+        DESC_HIDEFAR         = "Oculta la barra de enemigos cuyo margen supera la barra llena; aparece al acercarte.",
+        UNIT_M               = "M",
+        UNIT_YD              = "yd",
+        LABEL_RANGE          = "Alcance",
+        STATE_SAFE           = "SEGURO",
+        STATE_CAUTION        = "CUIDADO",
+        TEXT_ZERO_RANGE      = "PELIGRO",
+        ALERT_PREFIX         = "ALERTA DE AGGRO",
+        ALERT_AT_RANGE       = "ALERTA DE AGGRO - EN EL ALCANCE ESTIMADO",
+        TIP_TITLE            = "AggroMeter",
+        TIP_STATUS_ON        = "Estado: ACTIVADO",
+        TIP_STATUS_OFF       = "Estado: DESACTIVADO",
+        TIP_LCLICK_CONFIG    = "Clic izquierdo: abrir configuraci\195\179n",
+        TIP_RCLICK_TOGGLE    = "Clic derecho: activar / desactivar",
+        TIP_DRAG             = "Arrastrar: mover bot\195\179n",
+        OPT_PANEL_DESC       = "Barra de proximidad y alcance de aggro en las placas, con estilo en vivo, alertas y filtros de combate.",
+        OPT_OPEN_BTN         = "Abrir configuraci\195\179n de AggroMeter",
+        LOGIN                = "v%s cargado (por Mynou). Las placas de nombre enemigas deben estar activadas. /am config",
+        CHAT_LANGUAGE        = "idioma: %s",
+        CHAT_LANG_USAGE      = "uso: /am lang [auto|en|pt|es|fr]",
+        LANG_NAME            = "Espa\195\177ol",
+    },
+    fr = {
+        SEC_PREVIEW          = "Aper\195\167u",
+        PREVIEW_HINT         = "Cliquez sur la barre pour changer l'\195\169tat",
+        PREVIEW_DISABLED     = "AggroMeter est d\195\169sactiv\195\169",
+        MOB_SAMPLE           = "Garde \195\169carlate",
+        MASTER_ON            = "Activ\195\169",
+        MASTER_OFF           = "D\195\169sactiv\195\169",
+        DESC_ENABLED         = "Interrupteur g\195\169n\195\169ral. Active ou d\195\169sactive toutes les barres et alertes.",
+        TAB_GENERAL          = "G\195\169n\195\169ral",
+        TAB_BAR              = "Barre",
+        TAB_ALERTS           = "Alertes",
+        TAB_VISIBILITY       = "Visibilit\195\169",
+        SAVED_AUTO           = "Sauvegarde auto",
+        BTN_RESET_TAB        = "R\195\169initialiser l'onglet",
+        DESC_RESET_TAB       = "R\195\169tablit uniquement les options de cet onglet.",
+        BTN_RESET            = "Tout r\195\169initialiser...",
+        DESC_BTN_RESET       = "R\195\169tablit tous les r\195\169glages, y compris la position des boutons. Demande confirmation avant.",
+        CONFIRM_RESET        = "R\195\169initialiser tous les r\195\169glages d'AggroMeter ?\nTailles, polices, alertes et position des boutons reviennent par d\195\169faut.",
+        BTN_CONFIRM_RESET    = "R\195\169initialiser",
+        BTN_CANCEL           = "Annuler",
+        VAL_ON               = "activ\195\169",
+        VAL_OFF              = "d\195\169sactiv\195\169",
+        TIP_SLIDER           = "Molette : r\195\169glage fin. Clic droit : valeur par d\195\169faut.",
+        SEC_PREFS            = "Pr\195\169f\195\169rences",
+        LABEL_UNIT           = "Unit\195\169 de distance",
+        DESC_BTN_UNIT        = "Bascule toutes les distances des barres et alertes entre yards et m\195\168tres.",
+        LABEL_LANG           = "Langue",
+        LANG_AUTO            = "Auto",
+        HINT_LANG_AUTO       = "Auto suit la langue de votre client de jeu.",
+        DESC_BTN_LANG        = "Langue des menus, textes de la barre et alertes.",
+        SEC_ACCESS           = "Boutons d'acc\195\168s",
+        CHECK_MINIMAPBTN     = "Bouton sur la minicarte",
+        DESC_MINIMAPBTN      = "Affiche le bouton d'AggroMeter au bord de la minicarte.",
+        CHECK_FLOATBTN       = "Bouton flottant \195\160 l'\195\169cran",
+        DESC_FLOATBTN        = "Affiche le petit bouton d'acc\195\168s rapide, d\195\169pla\195\167able \195\160 l'\195\169cran.",
+        SEC_ADVANCED         = "Avanc\195\169",
+        LABEL_RATE           = "Mise \195\160 jour de la distance",
+        RATE_ECO             = "\195\137conome",
+        RATE_NORMAL          = "Normale",
+        RATE_FAST            = "Rapide",
+        HINT_RATE            = "\195\137conome 10x/s, Normale 25x/s, Rapide 60x/s. Plus rapide r\195\169agit plus t\195\180t, mais co\195\187te plus de CPU.",
+        DESC_UPDATERATE      = "Nombre de v\195\169rifications de distance par seconde.",
+        SEC_POSSIZE          = "Position et taille",
+        LABEL_POS            = "Position sur la barre de nom",
+        POS_ABOVE            = "Dessus",
+        POS_BELOW            = "Dessous",
+        DESC_BTN_POS         = "Place la barre d'AggroMeter au-dessus ou en dessous de la barre de vie de l'ennemi.",
+        SLIDER_OFFSETY       = "D\195\169calage vertical",
+        DESC_OFFSETY         = "D\195\169place la barre vers le haut ou le bas par rapport \195\160 la barre de nom.",
+        SLIDER_FONTSIZE      = "Taille du texte",
+        DESC_FONTSIZE        = "Taille du texte dans la barre.",
+        SLIDER_WIDTH         = "Largeur",
+        DESC_WIDTH           = "Largeur horizontale de la barre.",
+        SLIDER_HEIGHT        = "Hauteur",
+        DESC_HEIGHT          = "\195\137paisseur de la barre.",
+        SLIDER_SCALE         = "\195\137chelle",
+        DESC_SCALE           = "Multiplie la taille globale de la barre et de son texte.",
+        SLIDER_ALPHA         = "Opacit\195\169",
+        DESC_ALPHA           = "Transparence de base des barres sur les ennemis.",
+        SEC_STYLE            = "Police et texture",
+        FONT_SELECT_BTN      = "Police : %s",
+        DESC_FONT_SELECT     = "Cliquez pour ouvrir la liste des polices, ou utilisez < et >.",
+        FONT_DEFAULT         = "Par d\195\169faut (Friz Quadrata)",
+        TEX_SELECT_BTN       = "Texture : %s",
+        DESC_TEX_SELECT      = "Cliquez pour choisir la texture de la barre, ou utilisez < et >.",
+        TEX_DEFAULT          = "Par d\195\169faut (Blizzard)",
+        LABEL_OUTLINE        = "Contour du texte",
+        OUTLINE_NONE         = "Aucun",
+        OUTLINE_THIN         = "Fin",
+        OUTLINE_THICK        = "\195\137pais",
+        DESC_OUTLINE         = "Fin ajoute un bord noir aux lettres. \195\137pais le renforce sur les fonds charg\195\169s.",
+        STYLE_SHADOW         = "Ombre du texte",
+        DESC_STYLE_SHADOW    = "Ajoute une ombre douce derri\195\168re le texte.",
+        STYLE_MONO           = "Texte pixelis\195\169",
+        DESC_STYLE_MONO      = "Affiche un texte net align\195\169 sur les pixels, sans lissage.",
+        SEC_BARTEXT          = "Texte de la barre",
+        CHECK_SHOWTEXT       = "Afficher la distance",
+        DESC_SHOWTEXT        = "Affiche la marge restante et la port\195\169e d'aggro estim\195\169e sur la barre.",
+        CHECK_STATUSTEXT     = "Pr\195\169fixe d'\195\169tat (S\195\155R / PRUDENCE)",
+        DESC_STATUSTEXT      = "Ajoute le mot d'\195\169tat avant les chiffres de distance.",
+        CHECK_COMPACTTEXT    = "Marge seule (sans la port\195\169e totale)",
+        DESC_COMPACTTEXT     = "Affiche seulement la marge restante, sans r\195\169p\195\169ter la port\195\169e totale.",
+        SEC_BEHAVIOR         = "Comportement",
+        CHECK_SMOOTHBAR      = "Animation fluide",
+        DESC_SMOOTHBAR       = "Fait glisser le remplissage et la couleur au lieu de sauter par paliers.",
+        CHECK_INVERTBAR      = "Remplir la barre quand le danger monte",
+        DESC_INVERTBAR       = "La barre est vide en s\195\169curit\195\169 et se remplit de rouge \195\160 l'approche.",
+        SEC_SCREENALERTS     = "\195\128 l'\195\169cran",
+        CHECK_WARNING        = "Alerte \195\160 5 %s de la cible",
+        DESC_WARNING         = "Affiche une alerte au centre de l'\195\169cran et un son quand vous \195\170tes sur le point d'attirer la cible.",
+        BTN_TEST             = "Tester",
+        DESC_TEST_ALERT      = "Affiche un aper\195\167u de l'alerte et joue son son.",
+        CHECK_PULLALERT      = "Alerte \"AGGRO!\" \195\160 l'engagement",
+        DESC_PULLALERT       = "Affiche 'AGGRO! - Nom' au centre de l'\195\169cran quand un ennemi vous prend pour cible.",
+        CHECK_STEALTH        = "Alerte de d\195\169tection en camouflage (!)",
+        DESC_STEALTH         = "Pour voleurs et druides camoufl\195\169s : affiche un '!' rouge avant d'entrer dans la zone de d\195\169tection.",
+        DESC_TEST_STEALTH    = "Affiche un aper\195\167u du '!' rouge et joue son son.",
+        SEC_SOUND            = "Son",
+        CHECK_SOUND          = "Jouer les sons d'alerte",
+        DESC_SOUND           = "Joue des sons \195\160 l'approche de la port\195\169e d'aggro ou de d\195\169tection.",
+        CHECK_NATIVESOUNDS   = "Sons de WoW uniquement",
+        DESC_NATIVESOUNDS    = "Utilise les sons du jeu au lieu des fichiers audio de l'addon.",
+        SEC_BARAGGRO         = "Sur la barre de nom",
+        CHECK_AGGROGRAPHIC   = "Faire clignoter AGGRO! sur la barre",
+        DESC_AGGROGRAPHIC    = "Fait clignoter des cercles rouges et 'AGGRO!' dans la barre quand un ennemi vous attaque.",
+        CHECK_KEEPGROUPAGGRO = "Garder AGGRO! tant qu'il m'attaque (groupe)",
+        DESC_KEEPGROUPAGGRO  = "En groupe ou raid, garde la barre rouge 'AGGRO!' tant que l'ennemi vous cible.",
+        SEC_COMBATHIDE       = "Masquer la barre si l'ennemi combat d\195\169j\195\160...",
+        CHECK_HIDESELF       = "...moi ou mon familier",
+        DESC_HIDESELF        = "Masque la barre d\195\168s que vous ou votre familier combattez cet ennemi.",
+        CHECK_HIDEGROUP      = "...un membre de mon groupe",
+        DESC_HIDEGROUP       = "Masque la barre si un membre du groupe ou du raid combat d\195\169j\195\160 cet ennemi.",
+        CHECK_HIDEOTHER      = "...un autre joueur",
+        DESC_HIDEOTHER       = "Masque la barre si un joueur hors de votre groupe a d\195\169j\195\160 engag\195\169 cet ennemi.",
+        SEC_DECLUTTER        = "Focalisation",
+        CHECK_FADENONTAR     = "Estomper les ennemis non cibl\195\169s",
+        DESC_FADENONTAR      = "Garde votre cible, le survol et les ennemis en DANGER \195\160 100 % et estompe les autres \195\160 55 %.",
+        CHECK_HIDEFAR        = "Masquer les ennemis \195\169loign\195\169s",
+        DESC_HIDEFAR         = "Masque la barre des ennemis dont la marge d\195\169passe la barre pleine ; elle appara\195\174t \195\160 l'approche.",
+        UNIT_M               = "M",
+        UNIT_YD              = "yd",
+        LABEL_RANGE          = "Port\195\169e",
+        STATE_SAFE           = "S\195\155R",
+        STATE_CAUTION        = "PRUDENCE",
+        TEXT_ZERO_RANGE      = "DANGER",
+        ALERT_PREFIX         = "ALERTE AGGRO",
+        ALERT_AT_RANGE       = "ALERTE AGGRO - \195\128 LA PORT\195\137E ESTIM\195\137E",
+        TIP_TITLE            = "AggroMeter",
+        TIP_STATUS_ON        = "\195\137tat : ACTIV\195\137",
+        TIP_STATUS_OFF       = "\195\137tat : D\195\137SACTIV\195\137",
+        TIP_LCLICK_CONFIG    = "Clic gauche : ouvrir les r\195\169glages",
+        TIP_RCLICK_TOGGLE    = "Clic droit : activer / d\195\169sactiver",
+        TIP_DRAG             = "Glisser : d\195\169placer le bouton",
+        OPT_PANEL_DESC       = "Barre de proximit\195\169 et de port\195\169e d'aggro sur les barres de nom, avec style en direct, alertes et filtres de combat.",
+        OPT_OPEN_BTN         = "Ouvrir les r\195\169glages d'AggroMeter",
+        LOGIN                = "v%s charg\195\169 (par Mynou). Les barres de nom ennemies doivent \195\170tre activ\195\169es. /am config",
+        CHAT_LANGUAGE        = "langue : %s",
+        CHAT_LANG_USAGE      = "usage : /am lang [auto|en|pt|es|fr]",
+        LANG_NAME            = "Fran\195\167ais",
     },
 }
 
 local L = STRINGS.en  -- default; updated by ApplyLanguage() after db loads
 
+local function ResolveLanguage(setting)
+    if setting == "en" or setting == "pt" or setting == "es" or setting == "fr" then
+        return setting
+    end
+    local locale = GetLocale and GetLocale() or "enUS"
+    if locale == "ptBR" or locale == "ptPT" then return "pt" end
+    if locale == "esES" or locale == "esMX" then return "es" end
+    if locale == "frFR" then return "fr" end
+    return "en"
+end
+
+-- Any key missing from a translation falls back to English instead of nil.
+for code, tbl in pairs(STRINGS) do
+    if code ~= "en" then
+        setmetatable(tbl, { __index = STRINGS.en })
+    end
+end
+
 local function ApplyLanguage()
-    local lang = (db and db.language) or "en"
-    L = STRINGS[lang] or STRINGS.en
+    L = STRINGS[ResolveLanguage(db and db.language)] or STRINGS.en
 end
 
 -------------------------------------------------------------------------------
@@ -1767,7 +2095,9 @@ local function UpdateRow(row, unit)
             row.text:SetText(L.TEXT_ZERO_RANGE or "DANGER")
         else
             local prefix = radiusUncertain and "~" or ""
-            local statePrefix = db.statusText and (state .. "  ") or ""
+            local stateLabel = (state == "SAFE" and L.STATE_SAFE) or (state == "CAUTION" and L.STATE_CAUTION)
+                or (L.TEXT_ZERO_RANGE or state)
+            local statePrefix = db.statusText and (stateLabel .. "  ") or ""
             if db.compactText then
                 row.text:SetText(statePrefix .. prefix .. marginText)
             else
@@ -1809,8 +2139,10 @@ end
 
 local function PlayAggroSound(tier, key, force)
     if not db then return end
+    -- The sound toggle applies to tests too, so "Test" previews what you will hear.
+    if db.soundEnabled == false then return end
     if not force then
-        if not db.alertsEnabled or not db.soundEnabled then
+        if not db.alertsEnabled then
             return
         end
         if key and key == lastSoundKey then
@@ -1915,7 +2247,7 @@ local function ShowStealthNotice(force)
     stealthNoticeFrame:SetAlpha(1)
     stealthNoticeFrame:Show()
 
-    if (force or (db and db.alertsEnabled and db.soundEnabled)) and type(PlaySound) == "function" then
+    if db and db.soundEnabled ~= false and (force or db.alertsEnabled) and type(PlaySound) == "function" then
         pcall(PlaySound, NATIVE_SOUND_STEALTH, "Master")
     end
 end
@@ -2293,13 +2625,63 @@ local function GetSharedMedia()
     end
 end
 
+local CONFIG_WIDTH, CONFIG_HEIGHT = 440, 724
+local HEADER_HEIGHT, PREVIEW_HEIGHT = 46, 92
+local TITLE_FONT = MEDIA_PATH .. "Media\\Fonts\\Prototype.ttf"
+
+-- Gold / slate palette shared with the website and README.
+local COLOR_GOLD = { 0.95, 0.76, 0.19 }
+local COLOR_TEXT = { 0.92, 0.93, 0.96 }
+local COLOR_MUTED = { 0.62, 0.66, 0.72 }
+
+local function SetCustomFont(fs, path, size, flags, fallbackObject)
+    pcall(fs.SetFont, fs, path, size, flags or "")
+    if not fs:GetFont() then
+        fs:SetFontObject(fallbackObject)
+    end
+end
+
+local function CreateFlatButton(parent, width, height)
+    local btn = CreateFrame("Button", nil, parent)
+    btn:SetSize(width or 120, height or 22)
+
+    btn.border = btn:CreateTexture(nil, "BACKGROUND")
+    btn.border:SetAllPoints(btn)
+    btn.border:SetColorTexture(0.30, 0.33, 0.40, 1.0)
+
+    btn.bg = btn:CreateTexture(nil, "BORDER")
+    btn.bg:SetPoint("TOPLEFT", btn, "TOPLEFT", 1, -1)
+    btn.bg:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", -1, 1)
+    btn.bg:SetColorTexture(0.13, 0.15, 0.20, 1.0)
+
+    local fs = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    fs:SetPoint("LEFT", btn, "LEFT", 6, 0)
+    fs:SetPoint("RIGHT", btn, "RIGHT", -6, 0)
+    fs:SetWordWrap(false)
+    btn:SetFontString(fs)
+    btn:SetPushedTextOffset(1, -1)
+
+    btn:SetScript("OnEnter", function(self)
+        self.border:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
+        local label = self:GetFontString()
+        if label then label:SetTextColor(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3]) end
+    end)
+    btn:SetScript("OnLeave", function(self)
+        self.border:SetColorTexture(0.30, 0.33, 0.40, 1.0)
+        local label = self:GetFontString()
+        if label then label:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3]) end
+    end)
+    return btn
+end
+
 local function CreateConfigFrame()
     if configFrame then return configFrame end
 
-    local f = CreateFrame("Frame", "AggroMeterConfigFrame", UIParent, "BasicFrameTemplateWithInset")
-    f:SetSize(440, 592)
+    local f = CreateFrame("Frame", "AggroMeterConfigFrame", UIParent)
+    f:SetSize(CONFIG_WIDTH, CONFIG_HEIGHT)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
+    f:SetToplevel(true)
     f:SetMovable(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
@@ -2310,10 +2692,49 @@ local function CreateConfigFrame()
 
     tinsert(UISpecialFrames, "AggroMeterConfigFrame")
 
-    local titleWidget = f.TitleText
-    if titleWidget then titleWidget:SetText(L.CONFIG_TITLE) end
+    -- Window chrome: slate body, darker header, gold rule under the header.
+    f.border = f:CreateTexture(nil, "BACKGROUND")
+    f.border:SetAllPoints(f)
+    f.border:SetColorTexture(0.24, 0.26, 0.32, 1.0)
 
-    local function AttachTooltip(widget, getTitleFn, getDescFn)
+    f.bg = f:CreateTexture(nil, "BORDER")
+    f.bg:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+    f.bg:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 1)
+    f.bg:SetColorTexture(0.075, 0.085, 0.11, 0.97)
+
+    f.headerBg = f:CreateTexture(nil, "ARTWORK")
+    f.headerBg:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -1)
+    f.headerBg:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -1)
+    f.headerBg:SetHeight(HEADER_HEIGHT - 1)
+    f.headerBg:SetColorTexture(0.045, 0.05, 0.065, 1.0)
+
+    f.headerLine = f:CreateTexture(nil, "ARTWORK")
+    f.headerLine:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -HEADER_HEIGHT)
+    f.headerLine:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -HEADER_HEIGHT)
+    f.headerLine:SetHeight(1)
+    f.headerLine:SetColorTexture(0.79, 0.59, 0.10, 1.0)
+
+    local icon = f:CreateTexture(nil, "OVERLAY")
+    icon:SetSize(32, 32)
+    icon:SetPoint("TOPLEFT", f, "TOPLEFT", 10, -7)
+    icon:SetTexture(ADDON_ICON)
+
+    local titleText = f:CreateFontString(nil, "OVERLAY")
+    SetCustomFont(titleText, TITLE_FONT, 18, "", "GameFontNormalLarge")
+    titleText:SetPoint("LEFT", icon, "RIGHT", 9, 0)
+    titleText:SetTextColor(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3])
+    titleText:SetShadowColor(0, 0, 0, 1)
+    titleText:SetShadowOffset(1, -1)
+    titleText:SetText("AggroMeter")
+
+    local versionText = f:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    versionText:SetPoint("BOTTOMLEFT", titleText, "BOTTOMRIGHT", 7, 1)
+    versionText:SetText("v" .. tostring(ADDON_VERSION))
+
+    local closeX = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+    closeX:SetPoint("TOPRIGHT", f, "TOPRIGHT", -3, -7)
+
+    local function AttachTooltip(widget, getTitleFn, getDescFn, getExtraFn)
         widget:HookScript("OnEnter", function(self)
             if not GameTooltip then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -2326,6 +2747,9 @@ local function CreateConfigFrame()
                     GameTooltip:AddLine(desc, 0.90, 0.94, 1.00, true)
                 end
             end
+            if getExtraFn then
+                GameTooltip:AddLine(getExtraFn(), 0.55, 0.60, 0.68, true)
+            end
             GameTooltip:Show()
         end)
         widget:HookScript("OnLeave", function()
@@ -2333,26 +2757,126 @@ local function CreateConfigFrame()
         end)
     end
 
-    -- Tabs container (3 pages: 1=Appearance, 2=Alerts & Text, 3=Visibility)
+    -- Master switch in the header, visible on every tab.
+    local master = CreateFrame("Button", nil, f)
+    master:SetSize(40, 20)
+    master:SetPoint("RIGHT", closeX, "LEFT", -6, 0)
+    master.track = master:CreateTexture(nil, "BACKGROUND")
+    master.track:SetAllPoints(master)
+    master.knob = master:CreateTexture(nil, "ARTWORK")
+    master.knob:SetSize(16, 16)
+    master.knob:SetColorTexture(0.95, 0.96, 0.98, 1.0)
+    master.label = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    master.label:SetPoint("RIGHT", master, "LEFT", -7, 0)
+    master:SetHitRectInsets(-80, 0, -4, -4)
+
+    local function UpdateMaster()
+        local on = db and db.enabled
+        master.knob:ClearAllPoints()
+        if on then
+            master.track:SetColorTexture(0.25, 0.70, 0.40, 1.0)
+            master.knob:SetPoint("RIGHT", master, "RIGHT", -2, 0)
+            master.label:SetText(L.MASTER_ON)
+            master.label:SetTextColor(0.45, 0.90, 0.55)
+        else
+            master.track:SetColorTexture(0.28, 0.30, 0.36, 1.0)
+            master.knob:SetPoint("LEFT", master, "LEFT", 2, 0)
+            master.label:SetText(L.MASTER_OFF)
+            master.label:SetTextColor(0.90, 0.45, 0.42)
+        end
+    end
+    AttachTooltip(master, function() return db and db.enabled and L.MASTER_ON or L.MASTER_OFF end,
+        function() return L.DESC_ENABLED end)
+
+    -- Fixed live preview strip under the header (shared by all tabs).
+    local previewArea = CreateFrame("Frame", nil, f)
+    previewArea:SetPoint("TOPLEFT", f, "TOPLEFT", 1, -(HEADER_HEIGHT + 1))
+    previewArea:SetPoint("TOPRIGHT", f, "TOPRIGHT", -1, -(HEADER_HEIGHT + 1))
+    previewArea:SetHeight(PREVIEW_HEIGHT)
+    previewArea.bg = previewArea:CreateTexture(nil, "BACKGROUND")
+    previewArea.bg:SetAllPoints(previewArea)
+    previewArea.bg:SetColorTexture(0.035, 0.045, 0.065, 1.0)
+    previewArea.line = previewArea:CreateTexture(nil, "ARTWORK")
+    previewArea.line:SetPoint("BOTTOMLEFT", previewArea, "BOTTOMLEFT", 0, 0)
+    previewArea.line:SetPoint("BOTTOMRIGHT", previewArea, "BOTTOMRIGHT", 0, 0)
+    previewArea.line:SetHeight(1)
+    previewArea.line:SetColorTexture(0.22, 0.24, 0.30, 1.0)
+
+    local previewTitle = previewArea:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    previewTitle:SetPoint("TOPLEFT", previewArea, "TOPLEFT", 12, -7)
+
+    local previewHint = previewArea:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    previewHint:SetPoint("TOPRIGHT", previewArea, "TOPRIGHT", -12, -7)
+
+    -- Change badge: tells the player which setting just moved and its value.
+    -- It takes the hint's place in the top row so the bar keeps the full stage.
+    local badge = CreateFrame("Frame", nil, previewArea)
+    badge:SetHeight(16)
+    badge:SetPoint("TOPRIGHT", previewArea, "TOPRIGHT", -8, -4)
+    badge:SetFrameLevel(previewArea:GetFrameLevel() + 20)
+    badge.bg = badge:CreateTexture(nil, "BACKGROUND")
+    badge.bg:SetAllPoints(badge)
+    badge.bg:SetColorTexture(0.13, 0.15, 0.20, 0.95)
+    badge.accent = badge:CreateTexture(nil, "BORDER")
+    badge.accent:SetPoint("TOPLEFT", badge, "TOPLEFT", 0, 0)
+    badge.accent:SetPoint("BOTTOMLEFT", badge, "BOTTOMLEFT", 0, 0)
+    badge.accent:SetWidth(2)
+    badge.accent:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
+    badge.text = badge:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    badge.text:SetPoint("CENTER", badge, "CENTER", 1, 0)
+    badge.text:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3])
+    badge:Hide()
+
+    local badgeTimer = 0
+    local BADGE_SECONDS = 1.6
+
+    badge:SetScript("OnUpdate", function(self, elapsed)
+        badgeTimer = badgeTimer - elapsed
+        if badgeTimer <= 0 then
+            self:Hide()
+            previewHint:Show()
+        elseif badgeTimer < 0.4 then
+            self:SetAlpha(badgeTimer / 0.4)
+        end
+    end)
+
+    local function NotifyChange(text)
+        if not text or text == "" then return end
+        badge.text:SetText(text)
+        badge:SetWidth(badge.text:GetStringWidth() + 16)
+        badge:SetAlpha(1)
+        badgeTimer = BADGE_SECONDS
+        badge:Show()
+        previewHint:Hide()
+    end
+
+    -- Tabs (1=General, 2=Bar, 3=Alerts, 4=Visibility)
+    local TAB_COUNT = 4
+    local TABS_TOP = HEADER_HEIGHT + 1 + PREVIEW_HEIGHT
+    local pagesContainer = CreateFrame("Frame", nil, f)
+    pagesContainer:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -(TABS_TOP + 34))
+    pagesContainer:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 44)
+
     local pages = {}
     local tabBtns = {}
-    local activeTab = 1
+    local activeTab = 2
     local tabLabelFns = {
-        function() return L.TAB_APPEARANCE end,
+        function() return L.TAB_GENERAL end,
+        function() return L.TAB_BAR end,
         function() return L.TAB_ALERTS end,
         function() return L.TAB_VISIBILITY end,
     }
+    local tabWidth = math.floor((CONFIG_WIDTH - 2) / TAB_COUNT)
 
-    for i = 1, 3 do
-        local page = CreateFrame("Frame", nil, f)
-        page:SetPoint("TOPLEFT", f, "TOPLEFT", 14, -64)
-        page:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -14, 78)
-        if i ~= 1 then page:Hide() end
+    for i = 1, TAB_COUNT do
+        local page = CreateFrame("Frame", nil, pagesContainer)
+        page:SetAllPoints(pagesContainer)
+        page:Hide()
         pages[i] = page
 
         local btn = CreateFrame("Button", nil, f)
-        btn:SetSize(132, 26)
-        btn:SetPoint("TOPLEFT", f, "TOPLEFT", 18 + (i - 1) * 136, -32)
+        btn:SetSize(tabWidth, 28)
+        btn:SetPoint("TOPLEFT", f, "TOPLEFT", 1 + (i - 1) * tabWidth, -TABS_TOP)
 
         btn.bg = btn:CreateTexture(nil, "BACKGROUND")
         btn.bg:SetAllPoints(btn)
@@ -2362,8 +2886,8 @@ local function CreateConfigFrame()
         btn.bottomLine:SetPoint("BOTTOMLEFT", btn, "BOTTOMLEFT", 0, 0)
         btn.bottomLine:SetPoint("BOTTOMRIGHT", btn, "BOTTOMRIGHT", 0, 0)
 
-        btn.label = btn:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-        btn.label:SetPoint("CENTER", btn, "CENTER", 0, 0)
+        btn.label = btn:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        btn.label:SetPoint("CENTER", btn, "CENTER", 0, 1)
 
         tabBtns[i] = btn
     end
@@ -2371,87 +2895,200 @@ local function CreateConfigFrame()
     local sectionHeaders = {}
     local function CreateSectionCard(parent, getHeaderFn, yTop, height)
         local card = CreateFrame("Frame", nil, parent)
-        card:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, yTop)
-        card:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, yTop)
+        card:SetPoint("TOPLEFT", parent, "TOPLEFT", 0, yTop)
+        card:SetPoint("TOPRIGHT", parent, "TOPRIGHT", 0, yTop)
         card:SetHeight(height)
 
         card.border = card:CreateTexture(nil, "BACKGROUND")
         card.border:SetAllPoints(card)
-        card.border:SetColorTexture(0.28, 0.30, 0.36, 0.55)
+        card.border:SetColorTexture(0.22, 0.24, 0.30, 0.90)
 
         card.bg = card:CreateTexture(nil, "BORDER")
         card.bg:SetPoint("TOPLEFT", card, "TOPLEFT", 1, -1)
         card.bg:SetPoint("BOTTOMRIGHT", card, "BOTTOMRIGHT", -1, 1)
-        card.bg:SetColorTexture(0.06, 0.07, 0.09, 0.72)
+        card.bg:SetColorTexture(0.05, 0.06, 0.08, 0.85)
 
-        local header = card:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-        header:SetPoint("TOPLEFT", card, "TOPLEFT", 12, -8)
-        header:SetTextColor(1.00, 0.82, 0.15)
+        local header = card:CreateFontString(nil, "OVERLAY")
+        SetCustomFont(header, TITLE_FONT, 13, "", "GameFontNormal")
+        header:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -8)
+        header:SetPoint("RIGHT", card, "RIGHT", -10, 0)
+        header:SetJustifyH("LEFT")
+        header:SetWordWrap(false)
+        header:SetTextColor(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3])
         header.getHeaderFn = getHeaderFn
         header:SetText(getHeaderFn())
         sectionHeaders[#sectionHeaders + 1] = header
 
-        local line = card:CreateTexture(nil, "ARTWORK")
-        line:SetHeight(1)
-        line:SetPoint("TOPLEFT", card, "TOPLEFT", 10, -25)
-        line:SetPoint("TOPRIGHT", card, "TOPRIGHT", -10, -25)
-        line:SetColorTexture(0.35, 0.35, 0.42, 0.50)
-
         return card
     end
 
+    -- A row label on the left of a card, used next to segmented controls.
+    local rowLabels = {}
+    local function CreateRowLabel(parent, getTextFn, yOffset)
+        local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, yOffset - 4)
+        fs:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3])
+        fs.getTextFn = getTextFn
+        fs:SetText(getTextFn())
+        rowLabels[#rowLabels + 1] = fs
+        return fs
+    end
+
+    local function CreateHint(parent, getTextFn, yOffset)
+        local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+        fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, yOffset)
+        fs:SetPoint("RIGHT", parent, "RIGHT", -12, 0)
+        fs:SetJustifyH("LEFT")
+        fs.getTextFn = getTextFn
+        fs:SetText(getTextFn())
+        rowLabels[#rowLabels + 1] = fs
+        return fs
+    end
+
     local UpdatePreview = function() end
+    local RefreshControls = function() end
 
     local sliders = {}
-    local function CreateSlider(parent, name, getLabelFn, getDescFn, minVal, maxVal, step, xOffset, yOffset, getter, setter, formatStr, lowLabel, highLabel)
+    -- opts: label, desc, min, max, step, key, fmt (string or function)
+    local function CreateSlider(parent, name, xOffset, yOffset, opts)
         local slider = CreateFrame("Slider", "AggroMeterSlider_" .. name, parent, "OptionsSliderTemplate")
         slider:SetPoint("TOPLEFT", parent, "TOPLEFT", xOffset, yOffset)
-        slider:SetWidth(174)
-        slider:SetMinMaxValues(minVal, maxVal)
-        slider:SetValueStep(step)
+        slider:SetWidth(176)
+        slider:SetMinMaxValues(opts.min, opts.max)
+        slider:SetValueStep(opts.step)
         slider:SetObeyStepOnDrag(true)
 
         local lowText  = _G[slider:GetName() .. "Low"]
         local highText = _G[slider:GetName() .. "High"]
         local text     = _G[slider:GetName() .. "Text"]
+        if lowText then lowText:Hide() end
+        if highText then highText:Hide() end
+        if text then
+            text:SetFontObject("GameFontHighlightSmall")
+            text:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3])
+        end
 
-        if lowText  then lowText:SetText(lowLabel or tostring(minVal)) end
-        if highText then highText:SetText(highLabel or tostring(maxVal)) end
+        local function FormatValue(val)
+            if type(opts.fmt) == "function" then
+                return opts.fmt(val)
+            end
+            return string.format(opts.fmt or "%d", val)
+        end
+
+        local function Normalize(value)
+            if opts.step >= 1 then
+                return Round(value)
+            end
+            return math.floor(value * 100 + 0.5) / 100
+        end
 
         local function UpdateLabel(val)
             if text then
-                if type(formatStr) == "function" then
-                    text:SetText(getLabelFn() .. ": " .. formatStr(val))
-                else
-                    text:SetText(getLabelFn() .. ": " .. string.format(formatStr or "%d", val))
-                end
+                text:SetText(opts.label() .. ": |cfff2c230" .. FormatValue(val) .. "|r")
             end
         end
 
         slider:SetScript("OnValueChanged", function(self, value)
             if self.suppress then return end
-            if step >= 1 then
-                value = Round(value)
-            else
-                value = math.floor(value * 100 + 0.5) / 100
-            end
+            value = Normalize(value)
             UpdateLabel(value)
-            setter(value)
+            db[opts.key] = value
             UpdatePreview()
             RefreshAllPlates()
+            NotifyChange(opts.label() .. ": " .. FormatValue(value))
+        end)
+
+        slider:EnableMouseWheel(true)
+        slider:SetScript("OnMouseWheel", function(self, delta)
+            local lo, hi = self:GetMinMaxValues()
+            self:SetValue(Clamp(Normalize(self:GetValue() + delta * opts.step), lo, hi))
+        end)
+
+        slider:HookScript("OnMouseUp", function(self, button)
+            if button == "RightButton" and defaults[opts.key] ~= nil then
+                self:SetValue(defaults[opts.key])
+            end
         end)
 
         slider.Refresh = function(self)
             self.suppress = true
-            local val = getter()
+            local val = db[opts.key]
+            if val == nil then val = defaults[opts.key] end
             self:SetValue(val)
-            UpdateLabel(val)
+            UpdateLabel(Normalize(val))
             self.suppress = nil
         end
 
-        AttachTooltip(slider, getLabelFn, getDescFn)
+        AttachTooltip(slider, opts.label, opts.desc, function() return L.TIP_SLIDER end)
         sliders[#sliders + 1] = slider
         return slider
+    end
+
+    -- Segmented control: one button per option, the active one filled in gold.
+    local segments = {}
+    -- opts: options = { { value = x, label = fn }, ... }, get, set, notifyLabel (fn), desc (fn), width
+    local function CreateSegmented(parent, yOffset, opts)
+        local seg = CreateFrame("Frame", nil, parent)
+        local count = #opts.options
+        local btnWidth = opts.width or 62
+        seg:SetSize(count * btnWidth + (count + 1), 22)
+        seg:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -12, yOffset)
+
+        seg.border = seg:CreateTexture(nil, "BACKGROUND")
+        seg.border:SetAllPoints(seg)
+        seg.border:SetColorTexture(0.30, 0.33, 0.40, 1.0)
+
+        seg.buttons = {}
+        for i, option in ipairs(opts.options) do
+            local b = CreateFrame("Button", nil, seg)
+            b:SetSize(btnWidth, 20)
+            b:SetPoint("TOPLEFT", seg, "TOPLEFT", 1 + (i - 1) * (btnWidth + 1), -1)
+            b.bg = b:CreateTexture(nil, "BORDER")
+            b.bg:SetAllPoints(b)
+            b.label = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+            b.label:SetPoint("LEFT", b, "LEFT", 2, 0)
+            b.label:SetPoint("RIGHT", b, "RIGHT", -2, 0)
+            b.label:SetWordWrap(false)
+            b.option = option
+            b:SetScript("OnClick", function(self)
+                opts.set(self.option.value)
+                RefreshControls()
+                UpdatePreview()
+                RefreshAllPlates()
+                if opts.notifyLabel then
+                    NotifyChange(opts.notifyLabel() .. ": " .. self.option.label())
+                end
+            end)
+            b:SetScript("OnEnter", function(self)
+                if opts.get() ~= self.option.value then
+                    self.bg:SetColorTexture(0.20, 0.23, 0.30, 1.0)
+                end
+            end)
+            b:SetScript("OnLeave", function() seg:Refresh() end)
+            if opts.desc then
+                AttachTooltip(b, opts.notifyLabel, opts.desc)
+            end
+            seg.buttons[i] = b
+        end
+
+        seg.Refresh = function(self)
+            local current = opts.get()
+            for _, b in ipairs(self.buttons) do
+                b.label:SetText(b.option.label())
+                if b.option.value == current then
+                    b.bg:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
+                    b.label:SetTextColor(0.08, 0.07, 0.03)
+                    b.label:SetShadowOffset(0, 0)
+                else
+                    b.bg:SetColorTexture(0.10, 0.11, 0.15, 1.0)
+                    b.label:SetTextColor(COLOR_MUTED[1], COLOR_MUTED[2], COLOR_MUTED[3])
+                    b.label:SetShadowOffset(1, -1)
+                end
+            end
+        end
+
+        segments[#segments + 1] = seg
+        return seg
     end
 
     local fontMenu = CreateFrame("Frame", "AggroMeterFontMenu", f)
@@ -2490,66 +3127,85 @@ local function CreateConfigFrame()
 
     local UpdateFontSelectBtn = function() end
     local UpdateTextureSelectBtn = function() end
-    local UpdatePosBtn = function() end
 
     local checkboxes = {}
-    local function CreateCheck(parent, name, getLabelFn, getDescFn, xOffset, yOffset, getter, setter, rowWidth)
-        local cb = CreateFrame("CheckButton", "AggroMeterCheck_" .. name, parent, "UICheckButtonTemplate")
-        cb:SetPoint("TOPLEFT", parent, "TOPLEFT", xOffset, yOffset)
+    -- opts: label, desc, get, set, parent (fn: dependency; disabled when false), indent
+    local function CreateCheck(card, name, xOffset, yOffset, opts)
+        local cb = CreateFrame("CheckButton", "AggroMeterCheck_" .. name, card, "UICheckButtonTemplate")
+        cb:SetPoint("TOPLEFT", card, "TOPLEFT", xOffset + (opts.parent and 18 or 0), yOffset)
         cb:SetSize(22, 22)
 
         local cbText = _G[cb:GetName() .. "Text"]
         if cbText then
-            cbText:SetText(getLabelFn())
-            cbText:SetFontObject("GameFontHighlightSmall")
-            cbText:SetTextColor(0.95, 0.95, 0.98)
+            cbText:SetFontObject("GameFontHighlight")
+            cbText:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3])
+            cbText:SetWordWrap(false)
         end
+        cb.labelFn = opts.label
+        cb.parentFn = opts.parent
 
-        cb:SetHitRectInsets(0, -(rowWidth or 140), 0, 0)
+        cb:SetHitRectInsets(0, -(opts.width or 300), 0, 0)
         cb:SetScript("OnClick", function(self)
-            setter(self:GetChecked() and true or false)
+            local checked = self:GetChecked() and true or false
+            opts.set(checked)
             UpdateFontSelectBtn()
+            RefreshControls()
             UpdatePreview()
             RefreshAllPlates()
+            NotifyChange(opts.label() .. ": " .. (checked and L.VAL_ON or L.VAL_OFF))
         end)
 
         cb:HookScript("OnEnter", function(self)
             local lbl = _G[self:GetName() .. "Text"]
-            if lbl then lbl:SetTextColor(1.00, 0.85, 0.25) end
+            if lbl and self:IsEnabled() then lbl:SetTextColor(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3]) end
         end)
         cb:HookScript("OnLeave", function(self)
-            local lbl = _G[self:GetName() .. "Text"]
-            if lbl then lbl:SetTextColor(0.95, 0.95, 0.98) end
+            self:RefreshState()
         end)
-        AttachTooltip(cb, getLabelFn, getDescFn)
+        AttachTooltip(cb, opts.label, opts.desc)
+
+        cb.RefreshState = function(self)
+            local lbl = _G[self:GetName() .. "Text"]
+            local enabled = not self.parentFn or self.parentFn()
+            if enabled then
+                self:Enable()
+                if lbl then lbl:SetTextColor(COLOR_TEXT[1], COLOR_TEXT[2], COLOR_TEXT[3]) end
+            else
+                self:Disable()
+                if lbl then lbl:SetTextColor(0.42, 0.44, 0.48) end
+            end
+        end
 
         cb.Refresh = function(self)
-            self:SetChecked(getter() and true or false)
+            self:SetChecked(opts.get() and true or false)
             local lbl = _G[self:GetName() .. "Text"]
-            if lbl then lbl:SetText(getLabelFn()) end
+            if lbl then lbl:SetText(opts.label()) end
+            self:RefreshState()
         end
         checkboxes[#checkboxes + 1] = cb
         return cb
     end
 
     -- =========================================================================
-    -- TAB 1: APPEARANCE (Live Preview + Dimensions + Texture/Font)
+    -- LIVE PREVIEW (fixed above the tabs)
     -- =========================================================================
     do
-        local cardPreview = CreateSectionCard(pages[1], function() return L.SEC_PREVIEW end, -2, 78)
-
-        local previewHint = cardPreview:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-        previewHint:SetPoint("TOPRIGHT", cardPreview, "TOPRIGHT", -12, -9)
-        previewHint:SetText(L.PREVIEW_HINT)
-
-        local previewBtn = CreateFrame("Button", nil, cardPreview)
-        previewBtn:SetPoint("TOPLEFT", cardPreview, "TOPLEFT", 10, -27)
-        previewBtn:SetPoint("BOTTOMRIGHT", cardPreview, "BOTTOMRIGHT", -10, 4)
+        local previewBtn = CreateFrame("Button", nil, previewArea)
+        previewBtn:SetPoint("TOPLEFT", previewArea, "TOPLEFT", 8, -20)
+        previewBtn:SetPoint("BOTTOMRIGHT", previewArea, "BOTTOMRIGHT", -8, 4)
         if previewBtn.SetClipsChildren then
             previewBtn:SetClipsChildren(true)
         end
 
-        local previewPlate = CreateFrame("Frame", nil, previewBtn)
+        -- Everything in the stage is drawn up to 1.35x so size changes are easy to
+        -- see; UpdatePreview shrinks it when a tall bar would not fit.
+        local PREVIEW_ZOOM = 1.35
+        local stage = CreateFrame("Frame", nil, previewBtn)
+        stage:SetScale(PREVIEW_ZOOM)
+        stage:SetSize(300, 40)
+        stage:SetPoint("CENTER", previewBtn, "CENTER", 0, 0)
+
+        local previewPlate = CreateFrame("Frame", nil, stage)
         previewPlate:SetSize(116, 13)
 
         previewPlate.border = previewPlate:CreateTexture(nil, "BACKGROUND")
@@ -2564,10 +3220,9 @@ local function CreateConfigFrame()
 
         previewPlate.name = previewPlate:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         previewPlate.name:SetPoint("CENTER", previewPlate, "CENTER", 0, 0)
-        previewPlate.name:SetText("Scarlet Guard")
         previewPlate.name:SetTextColor(1.0, 0.92, 0.90)
 
-        local pRow = CreateFrame("Frame", nil, previewBtn)
+        local pRow = CreateFrame("Frame", nil, stage)
         pRow.bg = pRow:CreateTexture(nil, "BACKGROUND")
         pRow.bg:SetPoint("TOPLEFT", pRow, "TOPLEFT", 0, -1)
         pRow.bg:SetPoint("BOTTOMRIGHT", pRow, "BOTTOMRIGHT", 0, 1)
@@ -2596,11 +3251,20 @@ local function CreateConfigFrame()
         pRow.aggroCircleRight:SetSize(14, 14)
         pRow.aggroCircleRight:SetPoint("RIGHT", pRow.bar, "RIGHT", -3, 0)
 
+
         local previewState = 1 -- 1=SAFE, 2=CAUTION, 3=DANGER, 4=AGGRO!
 
         UpdatePreview = function()
             if not db then return end
-            previewHint:SetText(L.PREVIEW_HINT)
+            previewTitle:SetText(L.SEC_PREVIEW)
+            previewPlate.name:SetText(L.MOB_SAMPLE)
+            if db.enabled then
+                previewHint:SetText(L.PREVIEW_HINT)
+                previewHint:SetTextColor(COLOR_MUTED[1], COLOR_MUTED[2], COLOR_MUTED[3])
+            else
+                previewHint:SetText(L.PREVIEW_DISABLED)
+                previewHint:SetTextColor(0.95, 0.45, 0.42)
+            end
 
             local w = Clamp(db.width or DEFAULT_WIDTH, 80, 220)
             local h = Clamp(db.height or DEFAULT_HEIGHT, 4, 20)
@@ -2611,15 +3275,22 @@ local function CreateConfigFrame()
             previewPlate:ClearAllPoints()
             pRow:ClearAllPoints()
             if db.barPosition == "above" then
-                previewPlate:SetPoint("BOTTOM", previewBtn, "BOTTOM", 0, 3)
+                previewPlate:SetPoint("BOTTOM", stage, "BOTTOM", 0, 2)
                 pRow:SetPoint("BOTTOM", previewPlate, "TOP", 0, math.max(1, offset))
             else
-                previewPlate:SetPoint("TOP", previewBtn, "TOP", 0, -3)
+                previewPlate:SetPoint("TOP", stage, "TOP", 0, -2)
                 pRow:SetPoint("TOP", previewPlate, "BOTTOM", 0, math.min(-1, offset))
             end
 
             pRow:SetSize(w, h + 10)
             pRow:SetScale(sc)
+
+            -- Plate (13) + margins (2 + 4) + gap + scaled bar must fit the stage.
+            local needed = 19 + math.abs(offset) + (h + 10) * sc
+            local avail = previewBtn:GetHeight()
+            if not avail or avail <= 0 then avail = PREVIEW_HEIGHT - 24 end
+            stage:SetSize(300, needed)
+            stage:SetScale(math.min(PREVIEW_ZOOM, avail / needed))
             ApplyRowFont(pRow)
 
             local useMeters = db.unitSystem == "meters"
@@ -2646,13 +3317,13 @@ local function CreateConfigFrame()
 
             local rawMargin, lowM, highM, stateName
             if previewState == 1 then
-                rawMargin, lowM, highM, stateName = 15, 14, 16, "SAFE"
+                rawMargin, lowM, highM, stateName = 15, 14, 16, L.STATE_SAFE
                 pRow.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
             elseif previewState == 2 then
-                rawMargin, lowM, highM, stateName = 5, 4, 6, "CAUTION"
+                rawMargin, lowM, highM, stateName = 5, 4, 6, L.STATE_CAUTION
                 pRow.bg:SetColorTexture(0.03, 0.03, 0.03, 0.78)
             else
-                rawMargin, lowM, highM, stateName = 0, -1, 0, "DANGER"
+                rawMargin, lowM, highM, stateName = 0, -1, 0, L.TEXT_ZERO_RANGE
                 pRow.bg:SetColorTexture(0.42, 0.04, 0.02, 0.88)
             end
 
@@ -2680,69 +3351,122 @@ local function CreateConfigFrame()
             previewState = (previewState % 4) + 1
             UpdatePreview()
         end)
+    end
 
-        local cardDims = CreateSectionCard(pages[1], function() return L.SEC_DIMENSIONS end, -84, 204)
+    -- =========================================================================
+    -- TAB 1: GENERAL (units, language, access buttons, update rate)
+    -- =========================================================================
+    do
+        local cardPrefs = CreateSectionCard(pages[1], function() return L.SEC_PREFS end, -2, 104)
+        CreateRowLabel(cardPrefs, function() return L.LABEL_UNIT end, -32)
+        CreateSegmented(cardPrefs, -32, {
+            width = 44,
+            options = {
+                { value = "yards",  label = function() return "yd" end },
+                { value = "meters", label = function() return "m" end },
+            },
+            get = function() return db.unitSystem == "meters" and "meters" or "yards" end,
+            set = function(v) db.unitSystem = v end,
+            notifyLabel = function() return L.LABEL_UNIT end,
+            desc = function() return L.DESC_BTN_UNIT end,
+        })
+        CreateRowLabel(cardPrefs, function() return L.LABEL_LANG end, -60)
+        CreateSegmented(cardPrefs, -60, {
+            width = 40,
+            options = {
+                { value = "auto", label = function() return L.LANG_AUTO end },
+                { value = "en",   label = function() return "EN" end },
+                { value = "pt",   label = function() return "PT" end },
+                { value = "es",   label = function() return "ES" end },
+                { value = "fr",   label = function() return "FR" end },
+            },
+            get = function() return db.language or "auto" end,
+            set = function(v)
+                db.language = v
+                ApplyLanguage()
+                f:Refresh()
+            end,
+            notifyLabel = function() return L.LABEL_LANG end,
+            desc = function() return L.DESC_BTN_LANG end,
+        })
+        CreateHint(cardPrefs, function() return L.HINT_LANG_AUTO end, -86)
 
-        CreateSlider(cardDims, "OffsetY",
-            function() return L.SLIDER_OFFSETY end, function() return L.DESC_OFFSETY end,
-            -50, 50, 1, 14, -44,
-            function() return db.offsetY or -5 end, function(v) db.offsetY = v end, "%d"
-        )
-        CreateSlider(cardDims, "FontSize",
-            function() return L.SLIDER_FONTSIZE end, function() return L.DESC_FONTSIZE end,
-            6, 24, 1, 212, -44,
-            function() return db.fontSize or 10 end, function(v) db.fontSize = v end, "%d"
-        )
-        CreateSlider(cardDims, "Width",
-            function() return L.SLIDER_WIDTH end, function() return L.DESC_WIDTH end,
-            80, 220, 2, 14, -88,
-            function() return db.width or DEFAULT_WIDTH end, function(v) db.width = v end, "%d"
-        )
-        CreateSlider(cardDims, "Height",
-            function() return L.SLIDER_HEIGHT end, function() return L.DESC_HEIGHT end,
-            4, 20, 1, 212, -88,
-            function() return db.height or DEFAULT_HEIGHT end, function(v) db.height = v end, "%d"
-        )
-        CreateSlider(cardDims, "Scale",
-            function() return L.SLIDER_SCALE end, function() return L.DESC_SCALE end,
-            0.75, 1.50, 0.05, 14, -132,
-            function() return db.scale or 1.0 end, function(v) db.scale = v end, "%.2f"
-        )
-        CreateSlider(cardDims, "BarAlpha",
-            function() return L.SLIDER_ALPHA end, function() return L.DESC_ALPHA end,
-            0.25, 1.00, 0.05, 212, -132,
-            function() return db.barAlpha or 1.0 end, function(v) db.barAlpha = v end,
-            function(v) return string.format("%d%%", Round(v * 100)) end, "25%", "100%"
-        )
-        CreateSlider(cardDims, "UpdateRate",
-            function() return L.SLIDER_UPDATERATE end, function() return L.DESC_UPDATERATE end,
-            5, 60, 1, 14, -176,
-            function() return db.updateRate or 25 end, function(v) db.updateRate = v end,
-            function(v) return string.format("%d Hz (%d ms)", v, Round(1000 / math.max(1, v))) end
-        )
+        local cardAccess = CreateSectionCard(pages[1], function() return L.SEC_ACCESS end, -112, 84)
+        CreateCheck(cardAccess, "ShowMinimapBtn", 10, -30, {
+            label = function() return L.CHECK_MINIMAPBTN end, desc = function() return L.DESC_MINIMAPBTN end,
+            get = function() return db.showMinimapButton ~= false end,
+            set = function(v) db.showMinimapButton = v; UpdateAlertControlButton() end,
+        })
+        CreateCheck(cardAccess, "ShowFloatBtn", 10, -54, {
+            label = function() return L.CHECK_FLOATBTN end, desc = function() return L.DESC_FLOATBTN end,
+            get = function() return db.showFloatingButton ~= false end,
+            set = function(v) db.showFloatingButton = v; UpdateAlertControlButton() end,
+        })
 
-        local posBtn = CreateFrame("Button", nil, cardDims, "UIPanelButtonTemplate")
-        posBtn:SetSize(174, 24)
-        posBtn:SetPoint("TOPLEFT", cardDims, "TOPLEFT", 212, -171)
-        UpdatePosBtn = function()
-            if db and db.barPosition == "above" then
-                posBtn:SetText(L.BTN_POS_ABOVE)
-            else
-                posBtn:SetText(L.BTN_POS_BELOW)
-            end
-        end
-        posBtn:SetScript("OnClick", function()
-            db.barPosition = (db.barPosition == "above") and "below" or "above"
-            UpdatePosBtn()
-            UpdatePreview()
-            RefreshAllPlates()
-        end)
-        AttachTooltip(posBtn, function()
-            return (db and db.barPosition == "above") and L.BTN_POS_ABOVE or L.BTN_POS_BELOW
-        end, function() return L.DESC_BTN_POS end)
+        local cardAdvanced = CreateSectionCard(pages[1], function() return L.SEC_ADVANCED end, -202, 92)
+        CreateRowLabel(cardAdvanced, function() return L.LABEL_RATE end, -32)
+        CreateSegmented(cardAdvanced, -32, {
+            width = 60,
+            options = {
+                { value = 10, label = function() return L.RATE_ECO end },
+                { value = 25, label = function() return L.RATE_NORMAL end },
+                { value = 60, label = function() return L.RATE_FAST end },
+            },
+            get = function() return db.updateRate or 25 end,
+            set = function(v) db.updateRate = v end,
+            notifyLabel = function() return L.LABEL_RATE end,
+            desc = function() return L.DESC_UPDATERATE end,
+        })
+        local rateHint = CreateHint(cardAdvanced, function() return L.HINT_RATE end, -60)
+        rateHint:SetWordWrap(true)
+    end
 
-        local cardStyle = CreateSectionCard(pages[1], function() return L.SEC_STYLE end, -294, 148)
+    -- =========================================================================
+    -- TAB 2: BAR (position & size, font & texture, bar text, behavior)
+    -- =========================================================================
+    local cardStyle
+    do
+        local cardDims = CreateSectionCard(pages[2], function() return L.SEC_POSSIZE end, -2, 170)
+        CreateRowLabel(cardDims, function() return L.LABEL_POS end, -30)
+        CreateSegmented(cardDims, -30, {
+            width = 66,
+            options = {
+                { value = "above", label = function() return L.POS_ABOVE end },
+                { value = "below", label = function() return L.POS_BELOW end },
+            },
+            get = function() return db.barPosition == "above" and "above" or "below" end,
+            set = function(v) db.barPosition = v end,
+            notifyLabel = function() return L.LABEL_POS end,
+            desc = function() return L.DESC_BTN_POS end,
+        })
 
+        CreateSlider(cardDims, "OffsetY", 14, -78, {
+            label = function() return L.SLIDER_OFFSETY end, desc = function() return L.DESC_OFFSETY end,
+            min = -50, max = 50, step = 1, key = "offsetY",
+        })
+        CreateSlider(cardDims, "FontSize", 212, -78, {
+            label = function() return L.SLIDER_FONTSIZE end, desc = function() return L.DESC_FONTSIZE end,
+            min = 6, max = 24, step = 1, key = "fontSize",
+        })
+        CreateSlider(cardDims, "Width", 14, -112, {
+            label = function() return L.SLIDER_WIDTH end, desc = function() return L.DESC_WIDTH end,
+            min = 80, max = 220, step = 2, key = "width",
+        })
+        CreateSlider(cardDims, "Height", 212, -112, {
+            label = function() return L.SLIDER_HEIGHT end, desc = function() return L.DESC_HEIGHT end,
+            min = 4, max = 20, step = 1, key = "height",
+        })
+        CreateSlider(cardDims, "Scale", 14, -146, {
+            label = function() return L.SLIDER_SCALE end, desc = function() return L.DESC_SCALE end,
+            min = 0.75, max = 1.50, step = 0.05, key = "scale", fmt = "%.2f",
+        })
+        CreateSlider(cardDims, "BarAlpha", 212, -146, {
+            label = function() return L.SLIDER_ALPHA end, desc = function() return L.DESC_ALPHA end,
+            min = 0.25, max = 1.00, step = 0.05, key = "barAlpha",
+            fmt = function(v) return string.format("%d%%", Round(v * 100)) end,
+        })
+
+        cardStyle = CreateSectionCard(pages[2], function() return L.SEC_STYLE end, -178, 140)
         local function BuildFontList()
             local fontDir = MEDIA_PATH .. "Media\\Fonts\\"
             local list = {
@@ -2802,17 +3526,17 @@ local function CreateConfigFrame()
             return current:match("([^\\/]+)%.[^%.]+$") or current
         end
 
-        local fontPrevBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local fontPrevBtn = CreateFlatButton(cardStyle)
         fontPrevBtn:SetSize(26, 22)
         fontPrevBtn:SetPoint("TOPLEFT", cardStyle, "TOPLEFT", 12, -32)
         fontPrevBtn:SetText("<")
 
-        local fontSelectBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local fontSelectBtn = CreateFlatButton(cardStyle)
         fontSelectBtn:SetSize(320, 22)
         fontSelectBtn:SetPoint("LEFT", fontPrevBtn, "RIGHT", 4, 0)
         AttachTooltip(fontSelectBtn, function() return string.format(L.FONT_SELECT_BTN, CurrentFontName()) end, function() return L.DESC_FONT_SELECT end)
 
-        local fontNextBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local fontNextBtn = CreateFlatButton(cardStyle)
         fontNextBtn:SetSize(26, 22)
         fontNextBtn:SetPoint("LEFT", fontSelectBtn, "RIGHT", 4, 0)
         fontNextBtn:SetText(">")
@@ -2853,6 +3577,7 @@ local function CreateConfigFrame()
             end
             idx = ((idx - 1 + delta) % #list) + 1
             db.fontPath = list[idx].path
+            NotifyChange(string.format(L.FONT_SELECT_BTN, CurrentFontName()))
             UpdateFontSelectBtn()
             UpdatePreview()
             if fontMenu:IsShown() then fontMenu:Hide() end
@@ -2940,17 +3665,17 @@ local function CreateConfigFrame()
             return current:match("([^\\/]+)$") or current
         end
 
-        local texPrevBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local texPrevBtn = CreateFlatButton(cardStyle)
         texPrevBtn:SetSize(26, 22)
         texPrevBtn:SetPoint("TOPLEFT", cardStyle, "TOPLEFT", 12, -58)
         texPrevBtn:SetText("<")
 
-        local texSelectBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local texSelectBtn = CreateFlatButton(cardStyle)
         texSelectBtn:SetSize(320, 22)
         texSelectBtn:SetPoint("LEFT", texPrevBtn, "RIGHT", 4, 0)
         AttachTooltip(texSelectBtn, function() return string.format(L.TEX_SELECT_BTN, CurrentTextureName()) end, function() return L.DESC_TEX_SELECT end)
 
-        local texNextBtn = CreateFrame("Button", nil, cardStyle, "UIPanelButtonTemplate")
+        local texNextBtn = CreateFlatButton(cardStyle)
         texNextBtn:SetSize(26, 22)
         texNextBtn:SetPoint("LEFT", texSelectBtn, "RIGHT", 4, 0)
         texNextBtn:SetText(">")
@@ -2975,6 +3700,7 @@ local function CreateConfigFrame()
             end
             idx = ((idx - 1 + delta) % #list) + 1
             db.barTexture = list[idx].path
+            NotifyChange(string.format(L.TEX_SELECT_BTN, CurrentTextureName()))
             UpdateTextureSelectBtn()
             UpdatePreview()
             if texMenu:IsShown() then texMenu:Hide() end
@@ -3032,6 +3758,7 @@ local function CreateConfigFrame()
                 local chosenTex = entry.path
                 item:SetScript("OnClick", function()
                     db.barTexture = chosenTex
+                    NotifyChange(string.format(L.TEX_SELECT_BTN, CurrentTextureName()))
                     texMenu:Hide()
                     UpdateTextureSelectBtn()
                     UpdatePreview()
@@ -3091,6 +3818,7 @@ local function CreateConfigFrame()
                 local chosenPath = entry.path
                 item:SetScript("OnClick", function()
                     db.fontPath = chosenPath
+                    NotifyChange(string.format(L.FONT_SELECT_BTN, CurrentFontName()))
                     fontMenu:Hide()
                     UpdateFontSelectBtn()
                     UpdatePreview()
@@ -3123,88 +3851,95 @@ local function CreateConfigFrame()
             end
         end)
 
-        CreateCheck(cardStyle, "StyleOutline",
-            function() return L.STYLE_OUTLINE end, function() return L.DESC_STYLE_OUTLINE end,
-            10, -88, function() return db.fontOutline ~= false end, function(v) db.fontOutline = v end, 65
-        )
-        CreateCheck(cardStyle, "StyleBold",
-            function() return L.STYLE_BOLD end, function() return L.DESC_STYLE_BOLD end,
-            108, -88, function() return db.fontBold and true or false end, function(v) db.fontBold = v end, 65
-        )
-        CreateCheck(cardStyle, "StyleShadow",
-            function() return L.STYLE_SHADOW end, function() return L.DESC_STYLE_SHADOW end,
-            204, -88, function() return db.fontShadow ~= false end, function(v) db.fontShadow = v end, 65
-        )
-        CreateCheck(cardStyle, "StyleMono",
-            function() return L.STYLE_MONO end, function() return L.DESC_STYLE_MONO end,
-            298, -88, function() return db.fontMonochrome and true or false end, function(v) db.fontMonochrome = v end, 60
-        )
+        CreateRowLabel(cardStyle, function() return L.LABEL_OUTLINE end, -88)
+        CreateSegmented(cardStyle, -88, {
+            width = 62,
+            options = {
+                { value = "none",  label = function() return L.OUTLINE_NONE end },
+                { value = "thin",  label = function() return L.OUTLINE_THIN end },
+                { value = "thick", label = function() return L.OUTLINE_THICK end },
+            },
+            get = function()
+                if db.fontBold then return "thick" end
+                if db.fontOutline ~= false then return "thin" end
+                return "none"
+            end,
+            set = function(v)
+                db.fontOutline = (v ~= "none")
+                db.fontBold = (v == "thick")
+                UpdateFontSelectBtn()
+            end,
+            notifyLabel = function() return L.LABEL_OUTLINE end,
+            desc = function() return L.DESC_OUTLINE end,
+        })
+        CreateCheck(cardStyle, "StyleShadow", 10, -114, {
+            label = function() return L.STYLE_SHADOW end, desc = function() return L.DESC_STYLE_SHADOW end,
+            get = function() return db.fontShadow ~= false end, set = function(v) db.fontShadow = v end,
+            width = 150,
+        })
+        CreateCheck(cardStyle, "StyleMono", 208, -114, {
+            label = function() return L.STYLE_MONO end, desc = function() return L.DESC_STYLE_MONO end,
+            get = function() return db.fontMonochrome and true or false end, set = function(v) db.fontMonochrome = v end,
+            width = 150,
+        })
 
-        CreateCheck(cardStyle, "SmoothBar",
-            function() return L.CHECK_SMOOTHBAR end, function() return L.DESC_SMOOTHBAR end,
-            10, -118, function() return db.smoothBar ~= false end, function(v) db.smoothBar = v end, 165
-        )
-        CreateCheck(cardStyle, "InvertBar",
-            function() return L.CHECK_INVERTBAR end, function() return L.DESC_INVERTBAR end,
-            204, -118, function() return db.invertBar and true or false end, function(v) db.invertBar = v end, 165
-        )
+        local cardBarText = CreateSectionCard(pages[2], function() return L.SEC_BARTEXT end, -324, 100)
+        local function TextShown() return db.showText and true or false end
+        CreateCheck(cardBarText, "ShowText", 10, -28, {
+            label = function() return L.CHECK_SHOWTEXT end, desc = function() return L.DESC_SHOWTEXT end,
+            get = function() return db.showText end, set = function(v) db.showText = v end,
+        })
+        CreateCheck(cardBarText, "StatusText", 10, -52, {
+            label = function() return L.CHECK_STATUSTEXT end, desc = function() return L.DESC_STATUSTEXT end,
+            get = function() return db.statusText end, set = function(v) db.statusText = v end,
+            parent = TextShown,
+        })
+        CreateCheck(cardBarText, "CompactText", 10, -76, {
+            label = function() return L.CHECK_COMPACTTEXT end, desc = function() return L.DESC_COMPACTTEXT end,
+            get = function() return db.compactText and true or false end, set = function(v) db.compactText = v end,
+            parent = TextShown,
+        })
+
+        local cardBehavior = CreateSectionCard(pages[2], function() return L.SEC_BEHAVIOR end, -430, 76)
+        CreateCheck(cardBehavior, "SmoothBar", 10, -28, {
+            label = function() return L.CHECK_SMOOTHBAR end, desc = function() return L.DESC_SMOOTHBAR end,
+            get = function() return db.smoothBar ~= false end, set = function(v) db.smoothBar = v end,
+        })
+        CreateCheck(cardBehavior, "InvertBar", 10, -52, {
+            label = function() return L.CHECK_INVERTBAR end, desc = function() return L.DESC_INVERTBAR end,
+            get = function() return db.invertBar and true or false end, set = function(v) db.invertBar = v end,
+        })
     end
 
     -- =========================================================================
-    -- TAB 2: ALERTS & TEXT
+    -- TAB 3: ALERTS (screen, sound, nameplate)
     -- =========================================================================
-    local UpdateTestBtns = function() end
+    local testButtons = {}
     do
-        local cardBarText = CreateSectionCard(pages[2], function() return L.SEC_BARTEXT end, -2, 104)
+        local cardScreen = CreateSectionCard(pages[3], function() return L.SEC_SCREENALERTS end, -2, 108)
+        CreateCheck(cardScreen, "Warning", 10, -28, {
+            label = function()
+                local unit = (db and db.unitSystem == "meters") and (L.UNIT_M or "M") or (L.UNIT_YD or "yd")
+                return string.format(L.CHECK_WARNING, unit)
+            end,
+            desc = function() return L.DESC_WARNING end,
+            get = function() return db.warningEnabled end,
+            set = function(v) db.warningEnabled = v; ResetProximityAlertState() end,
+            width = 260,
+        })
+        CreateCheck(cardScreen, "PullAlert", 10, -54, {
+            label = function() return L.CHECK_PULLALERT end, desc = function() return L.DESC_PULLALERT end,
+            get = function() return db.pullAlertEnabled end, set = function(v) db.pullAlertEnabled = v end,
+        })
+        CreateCheck(cardScreen, "StealthNotice", 10, -80, {
+            label = function() return L.CHECK_STEALTH end, desc = function() return L.DESC_STEALTH end,
+            get = function() return db.stealthNoticeEnabled end,
+            set = function(v) db.stealthNoticeEnabled = v; ResetStealthNoticeState() end,
+            width = 260,
+        })
 
-        CreateCheck(cardBarText, "Enabled",
-            function() return L.CHECK_ENABLED end, function() return L.DESC_ENABLED end,
-            12, -32, function() return db.enabled end,
-            function(v) SetAddonEnabled(v, true) end, 165
-        )
-        CreateCheck(cardBarText, "ShowText",
-            function() return L.CHECK_SHOWTEXT end, function() return L.DESC_SHOWTEXT end,
-            212, -32, function() return db.showText end, function(v) db.showText = v end, 165
-        )
-        CreateCheck(cardBarText, "StatusText",
-            function() return L.CHECK_STATUSTEXT end, function() return L.DESC_STATUSTEXT end,
-            12, -64, function() return db.statusText end, function(v) db.statusText = v end, 175
-        )
-        CreateCheck(cardBarText, "CompactText",
-            function() return L.CHECK_COMPACTTEXT end, function() return L.DESC_COMPACTTEXT end,
-            212, -64, function() return db.compactText and true or false end, function(v) db.compactText = v end, 175
-        )
-
-        local cardScreenAlerts = CreateSectionCard(pages[2], function() return L.SEC_SCREENALERTS end, -112, 174)
-
-        CreateCheck(cardScreenAlerts, "Warning",
-            function() return L.CHECK_WARNING end, function() return L.DESC_WARNING end,
-            12, -32, function() return db.warningEnabled end,
-            function(v) db.warningEnabled = v; ResetProximityAlertState() end, 175
-        )
-        CreateCheck(cardScreenAlerts, "SoundEnabled",
-            function() return L.CHECK_SOUND end, function() return L.DESC_SOUND end,
-            212, -32, function() return db.soundEnabled ~= false end,
-            function(v) db.soundEnabled = v; lastSoundKey = nil end, 165
-        )
-        CreateCheck(cardScreenAlerts, "PullAlert",
-            function() return L.CHECK_PULLALERT end, function() return L.DESC_PULLALERT end,
-            12, -64, function() return db.pullAlertEnabled end, function(v) db.pullAlertEnabled = v end, 175
-        )
-        CreateCheck(cardScreenAlerts, "StealthNotice",
-            function() return L.CHECK_STEALTH end, function() return L.DESC_STEALTH end,
-            212, -64, function() return db.stealthNoticeEnabled end,
-            function(v) db.stealthNoticeEnabled = v; ResetStealthNoticeState() end, 165
-        )
-        CreateCheck(cardScreenAlerts, "UseNativeSounds",
-            function() return L.CHECK_NATIVESOUNDS end, function() return L.DESC_NATIVESOUNDS end,
-            12, -96, function() return db.useNativeSounds and true or false end,
-            function(v) db.useNativeSounds = v; lastSoundKey = nil end, 320
-        )
-
-        local testAlertBtn = CreateFrame("Button", nil, cardScreenAlerts, "UIPanelButtonTemplate")
-        testAlertBtn:SetSize(184, 24)
-        testAlertBtn:SetPoint("TOPLEFT", cardScreenAlerts, "TOPLEFT", 12, -134)
+        local testAlertBtn = CreateFlatButton(cardScreen, 74, 20)
+        testAlertBtn:SetPoint("TOPRIGHT", cardScreen, "TOPRIGHT", -10, -29)
         testAlertBtn:SetScript("OnClick", function()
             local useMeters = db and db.unitSystem == "meters"
             local unitLabel = useMeters and (L.UNIT_M or "M") or (L.UNIT_YD or "yd")
@@ -3212,72 +3947,68 @@ local function CreateConfigFrame()
             local msg = (L.ALERT_PREFIX or "AGGRO ALERT") .. " - " .. sampleVal .. " " .. unitLabel
             TriggerProximityBanner(msg, "danger", "test-preview", true)
         end)
-        AttachTooltip(testAlertBtn, function() return L.BTN_TEST_ALERT end, function() return L.DESC_TEST_ALERT end)
+        AttachTooltip(testAlertBtn, function() return L.BTN_TEST end, function() return L.DESC_TEST_ALERT end)
+        testButtons[#testButtons + 1] = testAlertBtn
 
-        local testStealthBtn = CreateFrame("Button", nil, cardScreenAlerts, "UIPanelButtonTemplate")
-        testStealthBtn:SetSize(184, 24)
-        testStealthBtn:SetPoint("TOPLEFT", cardScreenAlerts, "TOPLEFT", 210, -134)
+        local testStealthBtn = CreateFlatButton(cardScreen, 74, 20)
+        testStealthBtn:SetPoint("TOPRIGHT", cardScreen, "TOPRIGHT", -10, -81)
         testStealthBtn:SetScript("OnClick", function()
             ShowStealthNotice(true)
         end)
-        AttachTooltip(testStealthBtn, function() return L.BTN_TEST_STEALTH end, function() return L.DESC_TEST_STEALTH end)
+        AttachTooltip(testStealthBtn, function() return L.BTN_TEST end, function() return L.DESC_TEST_STEALTH end)
+        testButtons[#testButtons + 1] = testStealthBtn
 
-        UpdateTestBtns = function()
-            testAlertBtn:SetText(L.BTN_TEST_ALERT)
-            testStealthBtn:SetText(L.BTN_TEST_STEALTH)
-        end
+        local cardSound = CreateSectionCard(pages[3], function() return L.SEC_SOUND end, -116, 78)
+        CreateCheck(cardSound, "SoundEnabled", 10, -28, {
+            label = function() return L.CHECK_SOUND end, desc = function() return L.DESC_SOUND end,
+            get = function() return db.soundEnabled ~= false end,
+            set = function(v) db.soundEnabled = v; lastSoundKey = nil end,
+        })
+        CreateCheck(cardSound, "UseNativeSounds", 10, -52, {
+            label = function() return L.CHECK_NATIVESOUNDS end, desc = function() return L.DESC_NATIVESOUNDS end,
+            get = function() return db.useNativeSounds and true or false end,
+            set = function(v) db.useNativeSounds = v; lastSoundKey = nil end,
+            parent = function() return db.soundEnabled ~= false end,
+        })
 
-        local cardBarAggro = CreateSectionCard(pages[2], function() return L.SEC_BARAGGRO end, -292, 102)
-
-        CreateCheck(cardBarAggro, "AggroGraphic",
-            function() return L.CHECK_AGGROGRAPHIC end, function() return L.DESC_AGGROGRAPHIC end,
-            12, -32, function() return db.aggroGraphic ~= false end, function(v) db.aggroGraphic = v end, 320
-        )
-        CreateCheck(cardBarAggro, "KeepGroupAggro",
-            function() return L.CHECK_KEEPGROUPAGGRO end, function() return L.DESC_KEEPGROUPAGGRO end,
-            12, -64, function() return db.keepGroupAggro ~= false end, function(v) db.keepGroupAggro = v end, 320
-        )
+        local cardBarAggro = CreateSectionCard(pages[3], function() return L.SEC_BARAGGRO end, -202, 78)
+        CreateCheck(cardBarAggro, "AggroGraphic", 10, -28, {
+            label = function() return L.CHECK_AGGROGRAPHIC end, desc = function() return L.DESC_AGGROGRAPHIC end,
+            get = function() return db.aggroGraphic ~= false end, set = function(v) db.aggroGraphic = v end,
+        })
+        CreateCheck(cardBarAggro, "KeepGroupAggro", 10, -52, {
+            label = function() return L.CHECK_KEEPGROUPAGGRO end, desc = function() return L.DESC_KEEPGROUPAGGRO end,
+            get = function() return db.keepGroupAggro ~= false end, set = function(v) db.keepGroupAggro = v end,
+        })
     end
 
     -- =========================================================================
-    -- TAB 3: VISIBILITY
+    -- TAB 4: VISIBILITY (combat filters, focus)
     -- =========================================================================
     do
-        local cardCombatHide = CreateSectionCard(pages[3], function() return L.SEC_COMBATHIDE end, -2, 134)
+        local cardCombatHide = CreateSectionCard(pages[4], function() return L.SEC_COMBATHIDE end, -2, 102)
+        CreateCheck(cardCombatHide, "HideSelf", 10, -28, {
+            label = function() return L.CHECK_HIDESELF end, desc = function() return L.DESC_HIDESELF end,
+            get = function() return db.hideInCombatSelf ~= false end, set = function(v) db.hideInCombatSelf = v end,
+        })
+        CreateCheck(cardCombatHide, "HideGroup", 10, -52, {
+            label = function() return L.CHECK_HIDEGROUP end, desc = function() return L.DESC_HIDEGROUP end,
+            get = function() return db.hideInCombatGroup ~= false end, set = function(v) db.hideInCombatGroup = v end,
+        })
+        CreateCheck(cardCombatHide, "HideOther", 10, -76, {
+            label = function() return L.CHECK_HIDEOTHER end, desc = function() return L.DESC_HIDEOTHER end,
+            get = function() return db.hideInCombatOther ~= false end, set = function(v) db.hideInCombatOther = v end,
+        })
 
-        CreateCheck(cardCombatHide, "HideSelf",
-            function() return L.CHECK_HIDESELF end, function() return L.DESC_HIDESELF end,
-            12, -34, function() return db.hideInCombatSelf ~= false end, function(v) db.hideInCombatSelf = v end, 320
-        )
-        CreateCheck(cardCombatHide, "HideGroup",
-            function() return L.CHECK_HIDEGROUP end, function() return L.DESC_HIDEGROUP end,
-            12, -64, function() return db.hideInCombatGroup ~= false end, function(v) db.hideInCombatGroup = v end, 320
-        )
-        CreateCheck(cardCombatHide, "HideOther",
-            function() return L.CHECK_HIDEOTHER end, function() return L.DESC_HIDEOTHER end,
-            12, -94, function() return db.hideInCombatOther ~= false end, function(v) db.hideInCombatOther = v end, 320
-        )
-
-        local cardDeclutter = CreateSectionCard(pages[3], function() return L.SEC_DECLUTTER end, -142, 164)
-
-        CreateCheck(cardDeclutter, "FadeNonTarget",
-            function() return L.CHECK_FADENONTAR end, function() return L.DESC_FADENONTAR end,
-            12, -34, function() return db.fadeNonTarget and true or false end, function(v) db.fadeNonTarget = v end, 320
-        )
-        CreateCheck(cardDeclutter, "HideFarMobs",
-            function() return L.CHECK_HIDEFAR end, function() return L.DESC_HIDEFAR end,
-            12, -64, function() return db.hideFarMobs and true or false end, function(v) db.hideFarMobs = v end, 320
-        )
-        CreateCheck(cardDeclutter, "ShowMinimapBtn",
-            function() return L.CHECK_MINIMAPBTN end, function() return L.DESC_MINIMAPBTN end,
-            12, -94, function() return db.showMinimapButton ~= false end,
-            function(v) db.showMinimapButton = v; UpdateAlertControlButton() end, 320
-        )
-        CreateCheck(cardDeclutter, "ShowFloatBtn",
-            function() return L.CHECK_FLOATBTN end, function() return L.DESC_FLOATBTN end,
-            12, -124, function() return db.showFloatingButton ~= false end,
-            function(v) db.showFloatingButton = v; UpdateAlertControlButton() end, 320
-        )
+        local cardDeclutter = CreateSectionCard(pages[4], function() return L.SEC_DECLUTTER end, -110, 78)
+        CreateCheck(cardDeclutter, "FadeNonTarget", 10, -28, {
+            label = function() return L.CHECK_FADENONTAR end, desc = function() return L.DESC_FADENONTAR end,
+            get = function() return db.fadeNonTarget and true or false end, set = function(v) db.fadeNonTarget = v end,
+        })
+        CreateCheck(cardDeclutter, "HideFarMobs", 10, -52, {
+            label = function() return L.CHECK_HIDEFAR end, desc = function() return L.DESC_HIDEFAR end,
+            get = function() return db.hideFarMobs and true or false end, set = function(v) db.hideFarMobs = v end,
+        })
     end
 
     -- Tab switching logic
@@ -3285,67 +4016,96 @@ local function CreateConfigFrame()
         activeTab = idx
         fontMenu:Hide()
         texMenu:Hide()
-        for i = 1, 3 do
+        for i = 1, TAB_COUNT do
             pages[i]:SetShown(i == idx)
             local btn = tabBtns[i]
             btn.label:SetText(tabLabelFns[i]())
             if i == idx then
-                btn.bg:SetColorTexture(0.16, 0.20, 0.28, 0.95)
-                btn.bottomLine:SetColorTexture(1.00, 0.78, 0.10, 1.00)
-                btn.label:SetTextColor(1.00, 0.86, 0.20)
+                btn.bg:SetColorTexture(0.11, 0.13, 0.17, 1.0)
+                btn.bottomLine:SetColorTexture(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3], 1.0)
+                btn.label:SetTextColor(COLOR_GOLD[1], COLOR_GOLD[2], COLOR_GOLD[3])
             else
-                btn.bg:SetColorTexture(0.07, 0.08, 0.11, 0.80)
-                btn.bottomLine:SetColorTexture(0.28, 0.30, 0.36, 0.80)
-                btn.label:SetTextColor(0.75, 0.78, 0.84)
+                btn.bg:SetColorTexture(0.06, 0.07, 0.09, 1.0)
+                btn.bottomLine:SetColorTexture(0.22, 0.24, 0.30, 1.0)
+                btn.label:SetTextColor(COLOR_MUTED[1], COLOR_MUTED[2], COLOR_MUTED[3])
             end
         end
     end
 
-    for i = 1, 3 do
+    for i = 1, TAB_COUNT do
         tabBtns[i]:SetScript("OnClick", function() SelectTab(i) end)
     end
 
-    -- Unit toggle button
-    local unitBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    unitBtn:SetSize(192, 24)
-    unitBtn:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 18, 44)
-    local function UpdateUnitBtn()
-        if db and db.unitSystem == "meters" then
-            unitBtn:SetText(L.BTN_UNIT_TO_YARDS)
-        else
-            unitBtn:SetText(L.BTN_UNIT_TO_METERS)
-        end
+    RefreshControls = function()
+        UpdateMaster()
+        pagesContainer:SetAlpha(db and db.enabled and 1.0 or 0.55)
+        for _, seg in ipairs(segments) do seg:Refresh() end
+        for _, cb in ipairs(checkboxes) do cb:Refresh() end
     end
-    unitBtn:SetScript("OnClick", function()
-        db.unitSystem = (db.unitSystem == "meters") and "yards" or "meters"
-        UpdateUnitBtn()
-        UpdatePreview()
-        RefreshAllPlates()
-    end)
-    AttachTooltip(unitBtn, function()
-        return (db and db.unitSystem == "meters") and L.BTN_UNIT_TO_YARDS or L.BTN_UNIT_TO_METERS
-    end, function() return L.DESC_BTN_UNIT end)
 
-    -- Language toggle button
-    local langBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    langBtn:SetSize(192, 24)
-    langBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -18, 44)
-    local function UpdateLangBtn()
-        langBtn:SetText(L.BTN_LANG)
+    master:SetScript("OnClick", function()
+        SetAddonEnabled(not db.enabled, true)
+        RefreshControls()
+        UpdatePreview()
+        NotifyChange(db.enabled and L.MASTER_ON or L.MASTER_OFF)
+    end)
+
+    -- Footer: saved note on the left, reset buttons on the right.
+    local footerLine = f:CreateTexture(nil, "ARTWORK")
+    footerLine:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 1, 38)
+    footerLine:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 38)
+    footerLine:SetHeight(1)
+    footerLine:SetColorTexture(0.22, 0.24, 0.30, 1.0)
+
+    local resetBtn = CreateFlatButton(f, 120, 22)
+    resetBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -12, 9)
+    local resetTabBtn = CreateFlatButton(f, 110, 22)
+    resetTabBtn:SetPoint("RIGHT", resetBtn, "LEFT", -6, 0)
+
+    local savedText = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    savedText:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 14, 15)
+    savedText:SetPoint("RIGHT", resetTabBtn, "LEFT", -8, 0)
+    savedText:SetJustifyH("LEFT")
+    savedText:SetWordWrap(false)
+    savedText:SetTextColor(0.40, 0.82, 0.52)
+
+    local function FitButton(btn, text)
+        btn:SetText(text)
+        local fs = btn:GetFontString()
+        local width = fs and fs:GetStringWidth() or 80
+        btn:SetWidth(math.max(72, math.floor(width + 20)))
     end
-    langBtn:SetScript("OnClick", function()
-        db.language = (db.language == "pt") and "en" or "pt"
+
+    local TAB_RESET_KEYS = {
+        { "unitSystem", "language", "showMinimapButton", "showFloatingButton", "updateRate" },
+        { "barPosition", "offsetY", "fontSize", "width", "height", "scale", "barAlpha", "fontPath", "barTexture",
+          "fontOutline", "fontBold", "fontShadow", "fontMonochrome", "showText", "statusText", "compactText",
+          "smoothBar", "invertBar" },
+        { "alertsEnabled", "warningEnabled", "pullAlertEnabled", "stealthNoticeEnabled", "soundEnabled",
+          "useNativeSounds", "aggroGraphic", "keepGroupAggro" },
+        { "hideInCombatSelf", "hideInCombatGroup", "hideInCombatOther", "fadeNonTarget", "hideFarMobs" },
+    }
+
+    local function AfterReset()
         ApplyLanguage()
+        ResetProximityAlertState()
+        ResetStealthNoticeState()
+        lastSoundKey = nil
+        UpdateAlertControlButton()
         f:Refresh()
         RefreshAllPlates()
-    end)
-    AttachTooltip(langBtn, function() return L.BTN_LANG end, function() return L.DESC_BTN_LANG end)
+    end
 
-    -- Bottom Buttons
-    local resetBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    resetBtn:SetSize(150, 24)
-    resetBtn:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 18, 14)
-    resetBtn:SetScript("OnClick", function()
+    resetTabBtn:SetScript("OnClick", function()
+        for _, key in ipairs(TAB_RESET_KEYS[activeTab]) do
+            db[key] = defaults[key]
+        end
+        AfterReset()
+        NotifyChange(L.BTN_RESET_TAB .. ": " .. tabLabelFns[activeTab]())
+    end)
+    AttachTooltip(resetTabBtn, function() return L.BTN_RESET_TAB end, function() return L.DESC_RESET_TAB end)
+
+    local function ResetAll()
         for key, value in pairs(defaults) do
             db[key] = value
         end
@@ -3361,43 +4121,50 @@ local function CreateConfigFrame()
             )
         end
         UpdateMinimapButtonPosition()
-        ResetProximityAlertState()
-        ResetStealthNoticeState()
-        UpdateAlertControlButton()
-        f:Refresh()
-        RefreshAllPlates()
+        AfterReset()
+    end
+
+    resetBtn:SetScript("OnClick", function()
+        if not (StaticPopupDialogs and StaticPopup_Show) then
+            ResetAll()
+            return
+        end
+        StaticPopupDialogs["AGGROMETER_RESET_ALL"] = {
+            text = L.CONFIRM_RESET,
+            button1 = L.BTN_CONFIRM_RESET,
+            button2 = L.BTN_CANCEL,
+            OnAccept = ResetAll,
+            timeout = 0,
+            whileDead = 1,
+            hideOnEscape = 1,
+            showAlert = 1,
+            preferredIndex = 3,
+        }
+        StaticPopup_Show("AGGROMETER_RESET_ALL")
     end)
     AttachTooltip(resetBtn, function() return L.BTN_RESET end, function() return L.DESC_BTN_RESET end)
 
-    local closeBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    closeBtn:SetSize(110, 24)
-    closeBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -18, 14)
-    closeBtn:SetScript("OnClick", function()
-        fontMenu:Hide()
-        texMenu:Hide()
-        f:Hide()
-    end)
-
     f.UpdatePreview = UpdatePreview
-
     f.Refresh = function(self)
-        if titleWidget then titleWidget:SetText(L.CONFIG_TITLE) end
         SelectTab(activeTab)
         for _, hdr in ipairs(sectionHeaders) do
             if hdr.getHeaderFn then hdr:SetText(hdr.getHeaderFn()) end
         end
+        for _, fs in ipairs(rowLabels) do
+            fs:SetText(fs.getTextFn())
+        end
         for _, s in ipairs(sliders) do s:Refresh() end
-        for _, cb in ipairs(checkboxes) do cb:Refresh() end
-        UpdatePosBtn()
+        RefreshControls()
         UpdateFontSelectBtn()
         UpdateTextureSelectBtn()
-        UpdateTestBtns()
+        for _, btn in ipairs(testButtons) do
+            FitButton(btn, L.BTN_TEST)
+        end
         fontMenu:Hide()
         texMenu:Hide()
-        UpdateUnitBtn()
-        UpdateLangBtn()
-        resetBtn:SetText(L.BTN_RESET)
-        closeBtn:SetText(L.BTN_CLOSE)
+        FitButton(resetBtn, L.BTN_RESET)
+        FitButton(resetTabBtn, L.BTN_RESET_TAB)
+        savedText:SetText(L.SAVED_AUTO)
         UpdatePreview()
     end
 
@@ -3746,20 +4513,30 @@ SlashCmdList.AGGROMETER = function(input)
         RefreshAllPlates()
         Print("unit: " .. (db.unitSystem == "meters" and "meters (M)" or "yards (yd)"))
     elseif command == "lang" or command == "language" then
-        if choice == "en" or choice == "english" then
-            db.language = "en"
-        elseif choice == "pt" or choice == "portugues" or choice == "portugu\195\170s" then
-            db.language = "pt"
-        elseif choice == "" then
-            db.language = (db.language == "pt") and "en" or "pt"
+        local aliases = {
+            auto = "auto", en = "en", english = "en", pt = "pt", portugues = "pt", ["portugu\195\170s"] = "pt",
+            es = "es", espanol = "es", ["espa\195\177ol"] = "es", fr = "fr", francais = "fr", ["fran\195\167ais"] = "fr",
+        }
+        local order = { "auto", "en", "pt", "es", "fr" }
+        if choice == "" then
+            local current = db.language or "auto"
+            local nextIdx = 1
+            for i, code in ipairs(order) do
+                if code == current then nextIdx = (i % #order) + 1 end
+            end
+            db.language = order[nextIdx]
+        elseif aliases[choice] then
+            db.language = aliases[choice]
         else
-            Print("usage: /am lang [en|pt]")
+            Print(L.CHAT_LANG_USAGE)
             return
         end
         ApplyLanguage()
         RefreshConfigIfShown()
         RefreshAllPlates()
-        Print("language: " .. (db.language == "pt" and "Portugu\195\170s" or "English"))
+        local shown = L.LANG_NAME
+        if db.language == "auto" then shown = (L.LANG_AUTO or "Auto") .. " (" .. L.LANG_NAME .. ")" end
+        Print(string.format(L.CHAT_LANGUAGE, shown))
     else
         Print("unknown command. Use /am help")
     end

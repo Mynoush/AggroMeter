@@ -5,3 +5,4 @@ Thumbs.db
 *.tmp
 logo.png
 .agents/
+__pycache__/

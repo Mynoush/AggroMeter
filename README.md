@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Mynoush/AggroMeter/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/Mynoush/AggroMeter?style=flat-square&label=release&labelColor=10141b&color=f0b43c"></a>
   <img alt="WoW Forever 1.60.1" src="https://img.shields.io/badge/WoW_Forever-1.60.1-f0b43c?style=flat-square&labelColor=10141b">
-  <img alt="English and Portuguese" src="https://img.shields.io/badge/language-EN_%7C_PT--BR-26cc40?style=flat-square&labelColor=10141b">
+  <img alt="English, Portuguese, Spanish and French" src="https://img.shields.io/badge/language-EN_%7C_PT--BR_%7C_ES_%7C_FR-26cc40?style=flat-square&labelColor=10141b">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-9ba7b6?style=flat-square&labelColor=10141b"></a>
 </p>
 
@@ -76,9 +76,9 @@ Open it with `/am config`, **Esc → Options → AddOns → AggroMeter**, or a l
 </td>
 <td valign="top" width="50%" rowspan="2">
 
-<img src="docs/screenshots/settings_gui.jpg" alt="AggroMeter settings window, Appearance tab" width="100%">
+<img src="docs/screenshots/settings_gui.jpg" alt="AggroMeter settings window" width="100%">
 
-Three tabs: **Appearance**, **Alerts & Text**, **Visibility**, with hover tooltips and **Reset Defaults**. One-click **Meters / Yards** and **EN / PT-BR** switches.
+Four tabs: **General**, **Bar**, **Alerts**, **Visibility**, with a master switch in the header, an always-visible live preview that highlights what you change, hover tooltips, **Reset tab** and **Reset all** (with confirmation). **Yards / Meters** and **Auto / EN / PT / ES / FR** selectors.
 
 </td>
 </tr>
@@ -86,7 +86,7 @@ Three tabs: **Appearance**, **Alerts & Text**, **Visibility**, with hover toolti
 <td valign="top">
 
 ### Your look
-- **Live preview** in the Appearance tab: click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
+- **Live preview** above the tabs, always visible: each change shows a small badge with the setting and its new value; click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
 - **41+ bar textures** and **23+ fonts**, with `LibSharedMedia-3.0` import, grid pickers and `<` / `>` cyclers
 - **Outline**, **Bold**, **Shadow** and **Mono** text flags
 - Width, height, scale, Y offset, font size, **25–100% opacity**, **above or below** the nameplate
@@ -127,7 +127,7 @@ Use `/am` or `/aggrometer`. Toggles accept `on` or `off`; without it they flip t
 | `/am config` *(or `ui`, `menu`, `options`)* | Open or close the Settings window |
 | `/am on` / `/am off` | Enable or disable AggroMeter |
 | `/am unit [meters\|yards]` | Switch readout and alerts between **Meters (`M`)** and **Yards (`yd`)** |
-| `/am lang [en\|pt]` | Switch menus, alerts, and bar labels between **English** and **Portuguese** |
+| `/am lang [auto\|en\|pt\|es\|fr]` | Language of menus, alerts and bar labels: **Auto** (game client), **English**, **Portuguese**, **Spanish** or **French** |
 | `/am text` | Toggle distance text inside nameplate bars |
 | `/am compact [on\|off]` | Toggle margin-only compact bar text |
 | `/am status [on\|off]` | Toggle `SAFE` / `CAUTION` / `DANGER` prefix before distance |

@@ -10,3 +10,6 @@ ignore:
   - logo.png
   - docs
   - .agents
+  - tools
+  - verification
+  - FEATURE_MAP.md
