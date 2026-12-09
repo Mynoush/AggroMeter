@@ -17,32 +17,55 @@
   <a href="https://www.curseforge.com/wow/addons/aggrometer-proximity-bar"><b>CurseForge</b></a>
 </p>
 
-**AggroMeter** puts a safety-margin bar under every hostile nameplate, showing how many yards (or meters) you can still walk before that mob pulls. No more guessing in Hardcore runs, caves, crowded quest hubs, or while sneaking past a camp.
+**AggroMeter** puts a safety-margin bar under every hostile nameplate. It tells you how many yards (or meters) you can still walk before that mob pulls, so you stop guessing in Hardcore runs, caves, crowded quest hubs and stealth routes.
 
 <p align="center">
-  <img src="docs/screenshots/demo.gif" alt="Top-down demo: the player walks toward a mob, the bar goes from green to amber to red, then AGGRO!" width="800">
+  <img src="docs/screenshots/demo.gif" alt="Top-down demo: the player walks toward a Ridge Boar; the bar goes from green to amber, then AGGRO! when the player crosses its aggro radius" width="800">
   <br>
-  <sub>Recorded from the <a href="https://mynoush.github.io/AggroMeter/">interactive demo</a>, which uses the addon's radius and colour rules with typical range steps (the pull is simulated at the radius; in game AGGRO! appears when the mob actually engages you). Try it with your own level difference, stealth, and units.</sub>
+  <sub>Recorded from the <a href="https://mynoush.github.io/AggroMeter/">interactive demo</a>, which applies the addon's radius and colour rules. Try it with your own level difference, stealth and units. In game, AGGRO! appears when the mob actually engages you.</sub>
 </p>
+
+## Highlights
+
+- **Margin, not distance.** The bar subtracts the mob's estimated aggro radius from your range, so the number is the room you have left.
+- **Alerts that reach you.** A center-screen `AGGRO! - Mob Name` banner, a 5 yd / 5 m countdown for your target, a stealth `!` cue and audible alert sounds.
+- **Made to fit your UI.** 41+ bar textures, 23+ fonts, `LibSharedMedia-3.0` support and a live preview of every change.
+- **Four languages.** English, Portuguese (BR), Spanish and French, picked automatically from your game client.
+- **Light on your frame rate.** 5 to 60 updates per second (25 by default) with no per-frame allocations.
+
+---
+
+## What's new in 1.2.0
+
+| Area | Change |
+| :--- | :--- |
+| **Settings window** | Rebuilt around four tabs (**General**, **Bar**, **Alerts**, **Visibility**), with a master on/off switch in the header and a footer note that changes save automatically. |
+| **Live preview** | Always visible above the tabs and drawn larger. Each change shows a small badge with the setting and its new value, and the sample bar always fits. |
+| **Clearer controls** | Segmented choices for unit, language, bar position, text outline and update speed. Dependent options are indented and disabled while their parent is off. |
+| **Safer resets** | **Reset tab** restores only the current tab; **Reset all...** asks for confirmation. Sliders step with the mouse wheel and reset with a right-click. |
+| **Languages** | Spanish and French added. **Auto** (new default) follows the game client; bar words such as `SAFE` and `CAUTION` are translated too. |
+| **Sounds** | Bundled alert tones are about 29 dB louder and audible in game. Turning sounds off also silences the **Test** buttons and `/am test`. |
+
+Full history in the [changelog](CHANGELOG.md).
 
 ---
 
 ## Reading the bar
 
-The number is your **safety margin**, not the raw distance. A mob's aggro radius starts at **20 yd** and grows or shrinks one yard per level of difference (between 5 and 45); AggroMeter subtracts that radius from your measured range. WoW only reports range in steps, so the bar shows a span like `5-8 yd  Range 22 yd` when it can't be exact.
+The number is your **safety margin**, not the raw distance. A mob's aggro radius starts at **20 yd** and changes by one yard per level of difference (between 5 and 45). WoW only reports range in steps, so the bar shows a span such as `5-8 yd  Range 22 yd` when it can't be exact.
 
 <img src="docs/screenshots/bar_states.png" alt="Four bar states: Safe (green), Caution (amber), Danger, and AGGRO! with two warning dots" width="520">
 
-Specific NPCs can get their own radius in `AggroMeter_Overrides.lua`. While a Rogue is in **Stealth** or a Druid in **Prowl**, a tighter detection estimate is used.
+Specific NPCs can have their own radius in `AggroMeter_Overrides.lua`. While a Rogue is in **Stealth** or a Druid in **Prowl**, a tighter detection estimate is used.
 
 > [!NOTE]
-> WoW addons don't receive exact coordinates or server-side aggro radii. AggroMeter estimates the margin from Blizzard's legal item, spell and interaction range checks, plus level-difference and stealth heuristics. Treat it as an awareness aid, especially on **Hardcore** characters, patrols, social pulls, or scripted NPCs with special detection.
+> WoW addons don't receive exact coordinates or server-side aggro radii. AggroMeter estimates the margin from Blizzard's item, spell and interaction range checks, plus level-difference and stealth rules. Treat it as an awareness aid, especially on **Hardcore** characters, near patrols, social pulls, or scripted NPCs with special detection.
 
 ---
 
-## What it looks like in game
+## In game
 
-![In-game: approaching a Trogg Berserk with a green margin bar, then the AGGRO! indicator](docs/screenshots/showcase_en.png)
+![In game: approaching a Trogg Berserk with a green margin bar, then the AGGRO! indicator](docs/screenshots/showcase_en.png)
 
 <details>
 <summary><b>Portuguese (PT-BR) and meters</b></summary>
@@ -53,68 +76,31 @@ Specific NPCs can get their own radius in `AggroMeter_Overrides.lua`. While a Ro
 
 ---
 
-## Everything you can change in `/am config`
+## Settings (`/am config`)
 
-Open it with `/am config`, **Esc → Options → AddOns → AggroMeter**, or a left-click on the minimap / floating button.
+Open the window with `/am config`, **Esc → Options → AddOns → AggroMeter**, or a left-click on the minimap or floating button (right-click turns the addon on or off). Hover any option for a tooltip.
 
-<table>
-<tr>
-<td valign="top" width="50%">
+| Tab | What you set there |
+| :--- | :--- |
+| **General** | Distance unit (yards or meters), language (Auto, EN, PT, ES, FR), minimap and floating buttons, update speed |
+| **Bar** | Position above or below the nameplate, vertical offset, width, height, scale, opacity, font and size, texture, outline (None, Thin, Thick), shadow, pixel text, bar text and state prefix, compact margin-only text, smooth motion, fill on danger |
+| **Alerts** | 5 yd / 5 m target countdown, center-screen pull banner, stealth `!` cue, alert sounds or built-in WoW sounds only, `AGGRO!` flash on the nameplate, keep `AGGRO!` while grouped, with **Test** buttons |
+| **Visibility** | Hide bars on mobs already fighting you, your group or other players; dim mobs that aren't your target to 55%; hide far, safe mobs |
 
-### Pull alerts
-- Center-screen `AGGRO! - Mob Name` alert, plus a flashing red pull indicator on the nameplate
-- **Keep `AGGRO!` on Bar in Group** while the mob targets you
-- Unit-aware, localized 5 yd / 5 m target proximity banner
-- Bundled alert tones or **Use WoW Native Sounds Only**
-- **Test Alert & Sound** button; real alerts are muted while dead or a ghost
-
-### Stealth model
-- Reduced detection radius for Rogue **Stealth** and Druid **Prowl**
-- A crimson `!` with a native WoW sound when you're about to be seen
-- **Test Stealth Cue (!)** button
-
-</td>
-<td valign="top" width="50%" rowspan="2">
-
-<img src="docs/screenshots/settings_gui.jpg" alt="AggroMeter settings window" width="100%">
-
-Four tabs: **General**, **Bar**, **Alerts**, **Visibility**, with a master switch in the header, an always-visible live preview that highlights what you change, hover tooltips, **Reset tab** and **Reset all** (with confirmation). **Yards / Meters** and **Auto / EN / PT / ES / FR** selectors.
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-### Your look
-- **Live preview** above the tabs, always visible: each change shows a small badge with the setting and its new value; click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
-- **41+ bar textures** and **23+ fonts**, with `LibSharedMedia-3.0` import, grid pickers and `<` / `>` cyclers
-- **Outline**, **Bold**, **Shadow** and **Mono** text flags
-- Width, height, scale, Y offset, font size, **25–100% opacity**, **above or below** the nameplate
-- **Compact Text** (margin only), **Smooth Bar Motion**, **Fill Bar on Danger**
-
-### Less clutter
-- Hide bars on mobs fighting **you**, **your group**, or **other players**
-- **Focus on Target**: target, mouseover and DANGER mobs stay bright, others dim to 55%
-- Hide distant safe mobs
-- **5–60 Hz** updates (default 25), zero per-frame allocations, instant scan on login and `/reload`
-- Custom icon in the AddOns list, Addon Compartment, minimap ring and a draggable quick button (left-click: settings, right-click: on/off)
-
-</td>
-</tr>
-</table>
+The live preview above the tabs shows a sample nameplate with your current style. Click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`.
 
 ---
 
 ## Install
 
-1. Download the [latest release](https://github.com/Mynoush/AggroMeter/releases/latest) (or get it from [CurseForge](https://www.curseforge.com/wow/addons/aggrometer-proximity-bar)).
-2. Place the `AggroMeter` folder in `World of Warcraft\_...\Interface\AddOns\AggroMeter\`.
-3. Type `/reload`, then `/am config` to customize. Bars appear on visible hostile nameplates right away.
+1. Download the [latest release](https://github.com/Mynoush/AggroMeter/releases/latest) or get it from [CurseForge](https://www.curseforge.com/wow/addons/aggrometer-proximity-bar).
+2. Put the `AggroMeter` folder in `World of Warcraft\_forever_\Interface\AddOns\`.
+3. Restart the game (a new install needs it), then open `/am config`.
 
 > [!IMPORTANT]
-> **Enemy Nameplates** must be enabled in game (default key: `V`).
+> **Enemy Nameplates** must be on in game (default key: `V`).
 
-Upgrading from the older AggroWarning addon? Keep it enabled for AggroMeter's first load and your settings are imported automatically; you can remove it afterwards.
+Coming from the older AggroWarning addon? Keep it enabled for AggroMeter's first load and your settings are imported automatically. You can remove it afterwards.
 
 ---
 
@@ -122,40 +108,62 @@ Upgrading from the older AggroWarning addon? Keep it enabled for AggroMeter's fi
 
 Use `/am` or `/aggrometer`. Toggles accept `on` or `off`; without it they flip the current value. `/am help` lists everything in game.
 
-| Command | Description |
+<details open>
+<summary><b>General</b></summary>
+
+| Command | What it does |
 | :--- | :--- |
-| `/am config` *(or `ui`, `menu`, `options`)* | Open or close the Settings window |
-| `/am on` / `/am off` | Enable or disable AggroMeter |
-| `/am unit [meters\|yards]` | Switch readout and alerts between **Meters (`M`)** and **Yards (`yd`)** |
-| `/am lang [auto\|en\|pt\|es\|fr]` | Language of menus, alerts and bar labels: **Auto** (game client), **English**, **Portuguese**, **Spanish** or **French** |
-| `/am text` | Toggle distance text inside nameplate bars |
-| `/am compact [on\|off]` | Toggle margin-only compact bar text |
-| `/am status [on\|off]` | Toggle `SAFE` / `CAUTION` / `DANGER` prefix before distance |
-| `/am pos [below\|above]` | Anchor the bar below or above the enemy nameplate |
-| `/am alpha <0.25-1.00>` | Set bar opacity (`0.25` to `1.00`) |
-| `/am warning [on\|off]` | Toggle 5 m / 5 yd target proximity countdown banner |
-| `/am alerts [all\|icon\|off]` | Cycle alert mode (`all`, `icon`, `off`) |
-| `/am sound [on\|off]` | Toggle warning sound cues |
-| `/am nativesound [on\|off]` | Use built-in WoW SoundKits only |
-| `/am test [stealth]` | Preview the center proximity banner + audio (or stealth `!` cue) |
-| `/am pullalert [on\|off]` | Toggle center-screen `AGGRO!` pull banner |
-| `/am stealthnotice [on\|off]` | Toggle Rogue/Druid stealth red `!` detection alert |
-| `/am scale <0.75-1.50>` | Set bar widget scale |
-| `/am width <80-220>` | Set bar width in pixels |
-| `/am height <4-20>` | Set bar height in pixels |
-| `/am offsety <-50 to 50>` | Set vertical bar offset relative to the nameplate |
-| `/am fontsize <6-24>` | Set bar font size |
-| `/am font <friz\|arial\|morpheus\|skurri\|2002\|2002b\|friends\|nimrod\|path>` | Set bar font |
-| `/am rate <5-60>` | Set update frequency in Hz (default `25`) |
-| `/am invert [on\|off]` | Toggle Fill Bar on Danger mode |
-| `/am smooth [on\|off]` | Toggle smooth fill & color animation |
-| `/am dim [on\|off]` | Toggle Focus on Target (dims non-target safe bars to 55%) |
-| `/am hidefar [on\|off]` | Toggle hiding bars on distant safe mobs |
-| `/am hideself [on\|off]` | Hide bar on mobs already fighting you/your pet |
-| `/am hidegroup [on\|off]` | Hide bar on mobs already fighting your party/raid |
-| `/am hideother [on\|off]` | Hide bar on mobs tapped/pulled by players outside your group |
-| `/am keepaggro [on\|off]` | Keep red `AGGRO!` indicator active in party/raid while mob targets you |
-| `/am debug` / `/am reload` | Print target range diagnostics or refresh spell/item range tables |
+| `/am config` | Open or close the settings window (also `ui`, `menu`, `options`) |
+| `/am on` / `/am off` | Turn AggroMeter on or off |
+| `/am unit [meters\|yards]` | Switch between meters (`M`) and yards (`yd`) |
+| `/am lang [auto\|en\|pt\|es\|fr]` | Language of menus, alerts and bar text; no argument cycles |
+| `/am rate <5-60>` | Updates per second (default `25`) |
+
+</details>
+
+<details>
+<summary><b>Bar look</b></summary>
+
+| Command | What it does |
+| :--- | :--- |
+| `/am pos [below\|above]` | Bar below or above the nameplate |
+| `/am offsety <-50 to 50>` | Move the bar up or down |
+| `/am width <80-220>` / `/am height <4-20>` | Bar size in pixels |
+| `/am scale <0.75-1.50>` | Bar scale |
+| `/am alpha <0.25-1.00>` | Bar opacity |
+| `/am fontsize <6-24>` | Text size |
+| `/am font <friz\|arial\|morpheus\|skurri\|2002\|2002b\|friends\|nimrod\|path>` | Text font, by name or file path |
+| `/am text` / `/am status` / `/am compact` | Show the text, the `SAFE` / `CAUTION` prefix, or the margin only |
+| `/am smooth` / `/am invert` | Smooth motion; fill the bar as danger grows |
+
+</details>
+
+<details>
+<summary><b>Alerts and sounds</b></summary>
+
+| Command | What it does |
+| :--- | :--- |
+| `/am alerts [all\|icon\|off]` | Alert mode: visuals and sound, visuals only, or off |
+| `/am warning` | 5 yd / 5 m countdown banner for your target |
+| `/am pullalert` | Center-screen `AGGRO!` banner when a mob engages you |
+| `/am stealthnotice` | Red `!` cue for Rogue Stealth and Druid Prowl |
+| `/am sound` / `/am nativesound` | Alert sounds; use built-in WoW sounds only |
+| `/am keepaggro` | Keep `AGGRO!` on the bar in a group while the mob targets you |
+| `/am test [stealth]` | Preview the pull alert, or the stealth cue |
+
+</details>
+
+<details>
+<summary><b>Visibility and tools</b></summary>
+
+| Command | What it does |
+| :--- | :--- |
+| `/am hideself` / `/am hidegroup` / `/am hideother` | Hide bars on mobs fighting you, your group, or other players |
+| `/am dim` | Dim mobs that aren't your target to 55% |
+| `/am hidefar` | Hide far, safe mobs |
+| `/am debug` / `/am reload` | Range diagnostics for your target; rescan nameplates and range tables |
+
+</details>
 
 ---
 
