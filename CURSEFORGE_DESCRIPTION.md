@@ -1,6 +1,6 @@
 ![AggroMeter Hero Banner](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/hero_banner.png)
 
-**Stop body-pulling mobs you never saw coming.** AggroMeter puts a safety-margin bar under every hostile nameplate that tells you how many yards (or meters) you can still walk before that mob pulls. It's built for Hardcore runs, stealth routes, caves and crowded quest hubs, and it speaks **English, Portuguese, Spanish and French** out of the box.
+**Stop body-pulling mobs you never saw coming.** AggroMeter puts a safety-margin bar under every hostile nameplate that estimates how many yards (or meters) you can still walk before that mob pulls, from the level difference and the game's range checks. It's built for Hardcore runs, stealth routes, caves and crowded quest hubs, and it speaks **English, Portuguese, Spanish and French** out of the box.
 
 > **Important:** Make sure **Enemy Nameplates** are turned on in game (`V` by default). Type `/am config`, open **Esc → Options → AddOns → AggroMeter**, or left-click the AggroMeter icon on your minimap or screen to customize every detail.
 
@@ -48,7 +48,7 @@ The translation covers the settings window, every tooltip, the bar text, the ale
 
 ## Reading the Bar
 
-The number is your **safety margin**, not the raw distance. A mob's aggro radius starts at **20 yd** and changes by one yard per level of difference (between 5 and 45).
+The number is your **safety margin**, not the raw distance. A mob's aggro radius starts at **20 yd** and changes by one yard per level of difference (between 5 and 45). While you're in Rogue Stealth or Druid Prowl, the estimate starts at **5 yd** instead and can go down to 0.
 
 * **Green** — Comfortable safety margin remaining.
 * **Amber** — Getting close: the colour fades from green to amber as the margin drops below about 15 yards (`CAUTION` from 8 yards, shown as text when the state prefix is on).
