@@ -1,26 +1,42 @@
 ![AggroMeter Hero Banner](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/hero_banner.png)
 
-**AggroMeter** attaches a sleek, real-time proximity and pull-margin bar to hostile enemy nameplates—helping you judge safe movement space, avoid accidental body pulls in Hardcore runs, navigate crowded camps, and sneak past enemies more reliably.
+**AggroMeter** attaches a real-time proximity and pull-margin bar to hostile enemy nameplates. It estimates how many yards (or meters) you can still walk before a mob pulls, so you can avoid accidental body pulls in Hardcore runs, move through crowded camps, and sneak past enemies with confidence.
 
-> **Important:** Make sure **Enemy Nameplates** are turned on in-game (`V` by default). Type `/am config`, visit **Options → AddOns → AggroMeter**, or Left-Click the custom AggroMeter radar icon on your minimap/screen to customize every detail.
+> **Important:** Make sure **Enemy Nameplates** are turned on in game (`V` by default). Type `/am config`, open **Esc → Options → AddOns → AggroMeter**, or left-click the AggroMeter icon on your minimap or screen to customize every detail.
+
+![AggroMeter demo: walking toward a Ridge Boar, the bar goes from green to amber, then AGGRO!](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/demo.gif)
+
+*Recorded from the [interactive demo](https://mynoush.github.io/AggroMeter/), which uses the addon's radius and colour rules with typical range steps. In game, the steps depend on your items, spells and race, and AGGRO! appears when the mob actually engages you.*
+
+---
+
+## What's New in 1.2.0
+
+* **Redesigned Settings Window:** Four tabs by intent (**General**, **Bar**, **Alerts**, **Visibility**), a master on/off switch in the header, and changes that save automatically.
+* **Bigger, Always-Visible Live Preview:** A sample nameplate sits above the tabs and shows a small badge with each setting you change and its new value.
+* **Clearer Controls:** Segmented choices for unit, language, bar position, text outline (**None / Thin / Thick**) and update speed. Dependent options are indented and disabled while their parent is off.
+* **Safer Resets:** **Reset tab** restores only the current tab; **Reset all...** asks for confirmation. Sliders step with the mouse wheel and reset with a right-click.
+* **Spanish & French:** Menus, bar labels, alerts and tooltips now come in **English, Portuguese (BR), Spanish and French**. The new **Auto** setting follows your game client.
+* **Audible Alert Sounds:** The bundled alert tones are now about 29 dB louder. Turning sounds off also silences the **Test** buttons and `/am test`.
 
 ---
 
 ## Why Use AggroMeter?
 
-Enemy aggro radius is normally invisible and changes dynamically based on level differences and stealth state. **AggroMeter** turns that hidden mechanic into clear visual feedback directly on every nearby hostile nameplate:
+Enemy aggro radius is normally invisible and changes with level differences and stealth. **AggroMeter** turns that hidden mechanic into clear feedback on every nearby hostile nameplate:
 
 * **Green** — Comfortable safety margin remaining.
-* **Amber / Yellow** — Approaching the estimated pull threshold.
-* **Red (`DANGER`)** — Right on or inside the estimated aggro radius.
+* **Amber** — Getting close: the colour fades from green to amber as the margin drops below about 15 yards (the text switches to `CAUTION` at 8 yards).
+* **Red (`DANGER`)** — At or inside the estimated aggro radius.
+* **`AGGRO!`** — The mob has engaged you; an optional center-screen alert and sound fire once.
 
-This makes it especially useful for **Hardcore characters**, **Rogues & Druids** sneaking through dense camps or caves, and players navigating higher-level zones.
+This makes it especially useful for **Hardcore characters**, **Rogues & Druids** sneaking through dense camps or caves, and players exploring higher-level zones.
 
 ---
 
 ## Visual Showcase
 
-### Real-Time Proximity -> Pull Transition (English)
+### Real-Time Proximity → Pull Transition (English)
 
 ![AggroMeter In-Game Experience (English UI)](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/showcase_en.png)
 
@@ -28,46 +44,44 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 
 ![AggroMeter Visual em Jogo (PT-BR)](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/showcase_pt.png)
 
-### Full In-Game Configuration UI (`/am config`)
-
-4 tabs (**General**, **Bar**, **Alerts**, **Visibility**), an always-visible live preview that highlights each change, `LibSharedMedia-3.0` texture & font pickers, **Meters / Yards** selector, and **Auto / EN / PT-BR / ES / FR** languages:
-
-![AggroMeter Settings GUI](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/settings_gui.jpg)
-
 ---
 
 ## Key Features
 
 ### Real-Time Proximity & Pull Estimation
-* **Level-Scaled Pull Radius:** Adjusts estimated detection range according to player-vs-mob level differences (plus per-NPC override support by NPC ID).
-* **Rogue Stealth & Druid Prowl Mode:** Automatically switches to a tighter stealth detection estimate whenever Stealth or Prowl is active, and flashes a crimson **`!`** pre-detection alert using native WoW audio cues as you cross into danger range.
-* **Unit-Aware & Localized Proximity Alerts:** Shows an optional target proximity countdown banner (`5 yd / 5 m`) matching your chosen units and language, plus center-screen **`AGGRO! - Mob Name`** pull alerts (suppressed automatically while dead or a ghost).
-* **Zero-Allocation Polling & Reload Scan:** Scans visible nameplates immediately after login or `/reload` and updates at **5–60 Hz** without per-tick memory allocation overhead.
+* **Level-Scaled Pull Radius:** Starts at 20 yards and adjusts one yard per level of difference (between 5 and 45), with per-NPC overrides by NPC ID.
+* **Rogue Stealth & Druid Prowl Mode:** Switches to a tighter detection estimate while Stealth or Prowl is active, and flashes a crimson **`!`** with a native WoW sound as you near the estimated detection range (an estimate, not a guarantee).
+* **Unit-Aware, Localized Alerts:** An optional `5 yd / 5 m` countdown banner for your target, plus a center-screen **`AGGRO! - Mob Name`** pull alert (muted while dead or a ghost).
+* **Lightweight Updates:** Scans visible nameplates right after login or `/reload` and updates at **5–60 Hz** (25 by default) with no per-frame memory allocations.
 
-### Full Visual Customization & Live Preview (`/am config`)
-* **Interactive Live Preview:** Always visible above the tabs; each control you change is shown on a sample enemy nameplate, with a small badge naming the setting and its new value. Click the preview bar to cycle **SAFE → CAUTION → DANGER → AGGRO!**.
-* **4-Tab Configuration GUI + Blizzard Options Integration:** Organized into **General**, **Bar**, **Alerts** and **Visibility** tabs with hover tooltips, a master switch in the header, **Reset tab** and **Reset all** (with confirmation), and an entry in **Esc → Options → AddOns → AggroMeter**.
-* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Interactive preview dropdown grids and `<` / `>` cyclers importing both **fonts** and **statusbar textures** from `LibSharedMedia-3.0`, plus a **None / Thin / Thick** outline choice and **Shadow** and **Pixel text** toggles.
-* **Position, Opacity, Compact Text & Motion Controls:** Anchor the bar **Below** or **Above** the nameplate, dial in **25%–100% Opacity**, enable **Compact Text (Margin Only)**, toggle **Smooth Bar Motion**, or enable **Fill Bar on Danger**.
-* **Custom In-Game Icon & Addon Compartment:** Displays custom AggroMeter artwork in the WoW AddOns screen, Addon Compartment dropdown, circular-masked minimap button, and draggable floating quick-access button (`Left-Click`: Settings, `Right-Click`: Enable/Disable).
-
-### Smart Combat, Group & Audio Controls
-* **Nameplate `AGGRO!` Indicator + Group Retention:** Temporarily flashes red indicators and `AGGRO!` on newly pulled nameplates, or enable **Keep `AGGRO!` on Bar in Group** to keep that mob marked clearly while targeting you in party/raid.
-* **Combat Hide Filters & Focus:** Independently hide proximity bars on mobs already fighting **you**, **your party/raid**, or **other players**; keep your **target / mouseover / DANGER** mobs at full opacity while dimming others to 55%; and hide distant safe mobs.
-* **Test Alert Buttons & Native Audio Option:** Preview proximity warnings or the stealth `!` cue safely inside Settings (**`Test Alert & Sound`** / **`Test Stealth Cue (!)`**), and choose between bundled tones or **Use WoW Native Sounds Only**.
-* **Meters (`M`) / Yards (`yd`) & 4 languages (`EN` / `PT-BR` / `ES` / `FR`):** Language follows your game client automatically; switch units and language anytime from Settings or slash commands.
+### Settings Window (`/am config`)
+* **General:** Distance unit (yards or meters), language (**Auto / EN / PT / ES / FR**), minimap and floating buttons, update speed.
+* **Bar:** Position above or below the nameplate, vertical offset, width, height, scale, **25%–100% opacity**, font and size, texture, outline, shadow, pixel text, state prefix, **Compact Text (margin only)**, **Smooth Bar Motion** and **Fill Bar on Danger**.
+* **Alerts:** Target countdown, pull alert, stealth `!` cue, bundled tones or **Built-in WoW sounds only**, nameplate `AGGRO!` flash and **Keep `AGGRO!` in group**, with **Test** buttons for the countdown banner and the stealth cue.
+* **Visibility:** Hide bars on mobs already fighting **you**, **your party/raid** or **other players**; dim mobs that aren't your target to 55%; hide far, safe mobs.
+* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Preview grids and `<` / `>` cyclers for fonts and statusbar textures, including additional choices registered through `LibSharedMedia-3.0`.
+* **Custom Icon & Addon Compartment:** AggroMeter artwork in the AddOns list, Addon Compartment, minimap button and a draggable quick-access button (`Left-Click`: Settings, `Right-Click`: Enable/Disable).
 
 ---
 
 ## Important Note on Accuracy
 
-World of Warcraft does not expose raw world coordinates or exact NPC aggro radii to addons. **AggroMeter** estimates distance brackets using legal client item, spell, and interaction range checks combined with level-difference and stealth heuristics. Treat the bar as an extra situational-awareness buffer—especially on Hardcore characters or near patrols, social-aggro packs, and bosses.
+World of Warcraft does not expose world coordinates or exact NPC aggro radii to addons. **AggroMeter** estimates distance brackets from Blizzard's item, spell and interaction range checks, combined with level-difference and stealth rules. Treat the bar as an extra situational-awareness buffer, especially on Hardcore characters or near patrols, social-aggro packs and bosses.
 
 ---
 
 ## Quick Slash Commands (`/am` or `/aggrometer`)
 
-Type `/am config` to open Settings, `/am pos [below|above]` to anchor above/below, `/am alpha <0.25-1.00>` for opacity, `/am compact` for margin-only text, `/am unit` for Meters/Yards, `/am lang` for Auto/EN/PT/ES/FR, `/am test` to test alerts, or `/am help` for all commands.
+* `/am config` — Open the settings window
+* `/am on` / `/am off` — Turn AggroMeter on or off
+* `/am unit [meters|yards]` — Switch units
+* `/am lang [auto|en|pt|es|fr]` — Switch language (Auto follows your client)
+* `/am pos [below|above]` — Bar below or above the nameplate
+* `/am alpha <0.25-1.00>` — Bar opacity
+* `/am compact` — Margin-only bar text
+* `/am alerts [all|icon|off]` — Visuals and sound, visuals only, or off
+* `/am test [stealth]` — Preview the countdown banner or the stealth cue
+* `/am help` — List every command in game
 
 ---
 
@@ -75,4 +89,4 @@ Type `/am config` to open Settings, `/am pos [below|above]` to anchor above/belo
 
 * **License:** **MIT License** (`Copyright (c) 2026 Mynou`).
 * **Visual Inspiration:** Nameplate bar styling and typography curation were visually inspired by **Platynator** (by *plusmouse*) alongside the community `LibSharedMedia-3.0` ecosystem.
-* **Third-Party Data & Assets:** Distance-range item data derives from **LibRangeCheck-3.0** (MIT License); bundled fonts originate from open-source font libraries (`SIL OFL 1.1` / `Apache 2.0`). This addon is strictly free and non-commercial under Blizzard's AddOn policy, with no ownership claimed over third-party assets. See `THIRD_PARTY_NOTICES.txt` or [GitHub Issues](https://github.com/Mynoush/AggroMeter/issues) for notices and rights-holder contact.
+* **Third-Party Data & Assets:** Distance-range item data derives from **LibRangeCheck-3.0** (MIT License); bundled fonts originate from open-source font libraries (`SIL OFL 1.1` / `Apache 2.0`). This addon is free and non-commercial under Blizzard's AddOn policy, with no ownership claimed over third-party assets. See `THIRD_PARTY_NOTICES.txt` or [GitHub Issues](https://github.com/Mynoush/AggroMeter/issues) for notices and rights-holder contact.
