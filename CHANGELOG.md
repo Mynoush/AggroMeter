@@ -19,7 +19,7 @@ All notable changes to **AggroMeter** will be documented in this file.
 
 ### Languages
 - **Spanish and French** added to menus, bar labels, alerts and tooltips.
-- **Auto language (new default):** follows the game client (ptBR, esES/esMX, frFR, otherwise English). Existing saved choices are kept.
+- **Auto language (new default):** follows the game client (ptBR/ptPT, esES/esMX, frFR, otherwise English). Existing saved choices are kept.
 - Bar state words (SAFE / CAUTION) are now translated in every language.
 - Missing translations fall back to English instead of breaking.
 - `/am lang [auto|en|pt|es|fr]`; with no argument it cycles through them.
