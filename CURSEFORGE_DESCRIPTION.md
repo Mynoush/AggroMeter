@@ -1,6 +1,6 @@
 ![AggroMeter Hero Banner](https://raw.githubusercontent.com/Mynoush/AggroMeter/main/docs/screenshots/hero_banner.png)
 
-**AggroMeter** attaches a real-time proximity and pull-margin bar to hostile enemy nameplates. It shows how many yards (or meters) you can still walk before a mob pulls, so you can avoid accidental body pulls in Hardcore runs, move through crowded camps, and sneak past enemies with confidence.
+**AggroMeter** attaches a real-time proximity and pull-margin bar to hostile enemy nameplates. It estimates how many yards (or meters) you can still walk before a mob pulls, so you can avoid accidental body pulls in Hardcore runs, move through crowded camps, and sneak past enemies with confidence.
 
 > **Important:** Make sure **Enemy Nameplates** are turned on in game (`V` by default). Type `/am config`, open **Esc → Options → AddOns → AggroMeter**, or left-click the AggroMeter icon on your minimap or screen to customize every detail.
 
