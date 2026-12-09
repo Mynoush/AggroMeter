@@ -76,7 +76,7 @@ Open it with `/am config`, **Esc → Options → AddOns → AggroMeter**, or a l
 </td>
 <td valign="top" width="50%" rowspan="2">
 
-<img src="docs/screenshots/settings_gui.jpg" alt="AggroMeter settings window, Appearance tab" width="100%">
+<img src="docs/screenshots/settings_gui.jpg" alt="AggroMeter settings window" width="100%">
 
 Four tabs: **General**, **Bar**, **Alerts**, **Visibility**, with a master switch in the header, an always-visible live preview that highlights what you change, hover tooltips, **Reset tab** and **Reset all** (with confirmation). **Yards / Meters** and **Auto / EN / PT / ES / FR** selectors.
 
@@ -86,7 +86,7 @@ Four tabs: **General**, **Bar**, **Alerts**, **Visibility**, with a master switc
 <td valign="top">
 
 ### Your look
-- **Live preview** in the Appearance tab: click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
+- **Live preview** above the tabs, always visible: each change is outlined in gold with a badge showing the new value; click it to cycle `SAFE → CAUTION → DANGER → AGGRO!`
 - **41+ bar textures** and **23+ fonts**, with `LibSharedMedia-3.0` import, grid pickers and `<` / `>` cyclers
 - **Outline**, **Bold**, **Shadow** and **Mono** text flags
 - Width, height, scale, Y offset, font size, **25–100% opacity**, **above or below** the nameplate

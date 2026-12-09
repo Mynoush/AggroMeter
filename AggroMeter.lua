@@ -4084,7 +4084,7 @@ local function CreateConfigFrame()
     end
 
     local TAB_RESET_KEYS = {
-        { "unitSystem", "showMinimapButton", "showFloatingButton", "updateRate" },
+        { "unitSystem", "language", "showMinimapButton", "showFloatingButton", "updateRate" },
         { "barPosition", "offsetY", "fontSize", "width", "height", "scale", "barAlpha", "fontPath", "barTexture",
           "fontOutline", "fontBold", "fontShadow", "fontMonochrome", "showText", "statusText", "compactText",
           "smoothBar", "invertBar" },
@@ -4094,6 +4094,7 @@ local function CreateConfigFrame()
     }
 
     local function AfterReset()
+        ApplyLanguage()
         ResetProximityAlertState()
         ResetStealthNoticeState()
         lastSoundKey = nil

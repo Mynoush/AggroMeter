@@ -54,12 +54,16 @@ def build():
 
 def main():
     with open(LUA_FILE, encoding="latin-1", newline="") as fh:
-        src = fh.read()
+        raw = fh.read()
+    # Work on LF internally and write back with the file's own line endings,
+    # so a CRLF checkout (core.autocrlf=true on Windows) works too.
+    eol = "\r\n" if "\r\n" in raw else "\n"
+    src = raw.replace("\r\n", "\n")
     start = src.index(START)
     end = src.index(END, start)
     new = src[:start] + build() + src[end + len("\n}"):]
     with open(LUA_FILE, "w", encoding="latin-1", newline="") as fh:
-        fh.write(new)
+        fh.write(new.replace("\n", eol))
     print("wrote %d keys x %d languages" % (len(STRINGS), len(LANGS)))
 
 
