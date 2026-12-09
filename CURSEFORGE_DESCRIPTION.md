@@ -57,9 +57,9 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 ### Settings Window (`/am config`)
 * **General:** Distance unit (yards or meters), language (**Auto / EN / PT / ES / FR**), minimap and floating buttons, update speed.
 * **Bar:** Position above or below the nameplate, vertical offset, width, height, scale, **25%–100% opacity**, font and size, texture, outline, shadow, pixel text, state prefix, **Compact Text (margin only)**, **Smooth Bar Motion** and **Fill Bar on Danger**.
-* **Alerts:** Target countdown, pull alert, stealth `!` cue, bundled tones or **Built-in WoW sounds only**, nameplate `AGGRO!` flash and **Keep `AGGRO!` in group**, each with **Test** buttons.
+* **Alerts:** Target countdown, pull alert, stealth `!` cue, bundled tones or **Built-in WoW sounds only**, nameplate `AGGRO!` flash and **Keep `AGGRO!` in group**, with **Test** buttons for the pull alert and the stealth cue.
 * **Visibility:** Hide bars on mobs already fighting **you**, **your party/raid** or **other players**; dim mobs that aren't your target to 55%; hide far, safe mobs.
-* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Preview grids and `<` / `>` cyclers for fonts and statusbar textures, including everything registered through `LibSharedMedia-3.0`.
+* **41+ Bar Textures & 23+ Fonts (`LibSharedMedia-3.0`):** Preview grids and `<` / `>` cyclers for fonts and statusbar textures, including additional choices registered through `LibSharedMedia-3.0`.
 * **Custom Icon & Addon Compartment:** AggroMeter artwork in the AddOns list, Addon Compartment, minimap button and a draggable quick-access button (`Left-Click`: Settings, `Right-Click`: Enable/Disable).
 
 ---
