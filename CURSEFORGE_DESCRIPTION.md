@@ -26,9 +26,9 @@
 Enemy aggro radius is normally invisible and changes with level differences and stealth. **AggroMeter** turns that hidden mechanic into clear feedback on every nearby hostile nameplate:
 
 * **Green** — Comfortable safety margin remaining.
-* **Amber** — 8 yards or less: approaching the estimated pull threshold.
+* **Amber** — Getting close: the colour fades from green to amber as the margin drops below about 15 yards (the text switches to `CAUTION` at 8 yards).
 * **Red (`DANGER`)** — At or inside the estimated aggro radius.
-* **`AGGRO!`** — The mob has engaged you; a center-screen alert and sound fire once.
+* **`AGGRO!`** — The mob has engaged you; an optional center-screen alert and sound fire once.
 
 This makes it especially useful for **Hardcore characters**, **Rogues & Druids** sneaking through dense camps or caves, and players exploring higher-level zones.
 
@@ -50,7 +50,7 @@ This makes it especially useful for **Hardcore characters**, **Rogues & Druids**
 
 ### Real-Time Proximity & Pull Estimation
 * **Level-Scaled Pull Radius:** Starts at 20 yards and adjusts one yard per level of difference (between 5 and 45), with per-NPC overrides by NPC ID.
-* **Rogue Stealth & Druid Prowl Mode:** Switches to a tighter detection estimate while Stealth or Prowl is active, and flashes a crimson **`!`** with a native WoW sound just before you would be seen.
+* **Rogue Stealth & Druid Prowl Mode:** Switches to a tighter detection estimate while Stealth or Prowl is active, and flashes a crimson **`!`** with a native WoW sound as you near the estimated detection range (an estimate, not a guarantee).
 * **Unit-Aware, Localized Alerts:** An optional `5 yd / 5 m` countdown banner for your target, plus a center-screen **`AGGRO! - Mob Name`** pull alert (muted while dead or a ghost).
 * **Lightweight Updates:** Scans visible nameplates right after login or `/reload` and updates at **5–60 Hz** (25 by default) with no per-frame memory allocations.
 
